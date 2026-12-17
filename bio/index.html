@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR" data-modo="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vicente Júnior | Advogado · Página de links</title>
+<meta name="description" content="Advogado, empreendedor, palestrante e escritor. Cursos, livro, vídeos, redes e o contato pelo WhatsApp em uma página só.">
+<meta name="theme-color" content="#0A1630">
+<!-- PRÉVIA: fora dos buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Vicente Júnior">
+<meta property="og:title" content="Vicente Júnior | Advogado">
+<meta property="og:description" content="Advogado, empreendedor, palestrante e escritor.">
+<meta property="og:image" content="https://tdda1.github.io/vicente-e-paquiela-vgmu22/bio/assets/og.jpg">
+<meta property="og:url" content="https://tdda1.github.io/vicente-e-paquiela-vgmu22/bio/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- antes da primeira pintura, com as mesmas chaves do site do escritório:
+     (1) a versão escolhida, clara ou escura ("vp-modo"; a escura é a padrão);
+     (2) carregamento + vinheta, uma vez por sessão ("vp-vinheta"): nas visitas seguintes a página abre direto.
+         Não tocam com ?sem-vinheta nem com endereço de seção (#). Com movimento reduzido, só um apagar de 0,5 s.
+         A subida do nome espera as fontes, no máximo 1,2 s.
+     Sem este script não há vinheta: a abertura aparece direto. -->
+<script>(function(d){try{var m=localStorage.getItem("vp-modo");if(m==="escuro"||m==="claro")d.setAttribute("data-modo",m)}catch(e){}
+try{if(location.search.indexOf("sem-vinheta")>-1||location.hash.length>1)return;var v=null;try{v=sessionStorage.getItem("vp-vinheta")}catch(e){}if(v==="1")return;try{sessionStorage.setItem("vp-vinheta","1")}catch(e){}d.className+=" vin-on"+(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?" vin-calma":"");var ok=function(){d.className+=" fontes"};try{Promise.race([document.fonts.load("500 40px 'Cormorant Garamond'"),new Promise(function(r){setTimeout(r,1200)})]).then(ok,ok)}catch(e){ok()}}catch(e){}})(document.documentElement);</script>
+<link rel="preload" as="image" href="assets/retrato.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css?v=12">
+<!-- sem JavaScript tudo funciona, menos a troca de versão (o botão some); carregamento e vinheta não existem -->
+<noscript><style>.modo,.vin{display:none!important}</style></noscript>
+</head>
+<body>
+
+<!-- a seta do projeto: o mesmo <symbol> do site do escritório (copiado sem mudança) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- a seta do projeto: traço fino, uma aba só inclinada para cima (como a pena de uma caneta) e um ponto cheio na cauda
+       (o fulcro da balança). No hover e no foco o traço cresce 6 px e a aba avança junto; o ponto fica. Cor do texto. -->
+  <symbol id="i-seta" viewBox="0 0 32 12" overflow="visible">
+    <circle cx="2.5" cy="6" r="2" fill="currentColor"/>
+    <path d="M6.5 6H24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" style="transform-origin:6.5px 6px;transform:scaleX(var(--seta-s,1))"/>
+    <path d="M24 6 19 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:translateX(var(--seta-x,0px))"/>
+  </symbol>
+</svg>
+
+<!-- CARREGAMENTO + VINHETA (uma vez por sessão): o nome sobe de dentro da máscara, o contador e a barra mostram o
+     progresso real; depois o anel de luz se desenha em volta do nome e a cortina sobe abrindo a página.
+     "Pular" ou qualquer toque, tecla ou rolagem leva direto à página. A abertura já está pintada atrás. -->
+<div class="vin" id="vin">
+  <svg class="vin-anel" viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle class="vin-aro" cx="100" cy="100" r="96" pathLength="1" transform="rotate(-90 100 100)"/></svg>
+  <div class="vin-txt" aria-hidden="true">
+    <div class="vin-nome"><span>Vicente Júnior</span></div>
+    <div class="vin-sub"><span>Advogado</span></div>
+  </div>
+  <div class="vin-base" aria-hidden="true"><span class="vin-num" id="vin-num">0</span><i class="vin-barra"><b id="vin-barra"></b></i></div>
+  <button class="vin-pular" id="vin-pular" type="button">Pular</button>
+</div>
+
+<a class="pular" href="#links">Pular para o conteúdo</a>
+
+<!-- fios verticais: quase invisíveis, somem nas pontas e ocupam a tela inteira (os do site) -->
+<div class="fios" aria-hidden="true"></div>
+
+<!-- TOPO: transparente e sem caixa; a etiqueta fixa de PRÉVIA numa ponta e o ícone de versão na outra -->
+<div class="topo" id="topo-bar">
+  <span class="previa">PRÉVIA</span>
+  <button class="ic modo" id="modo" type="button" aria-label="Mudar para a versão clara">
+    <svg class="i-lua" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a7.6 7.6 0 1 0 10.2 10.2Z"/></svg>
+    <svg class="i-sol" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+  </button>
+</div>
+
+<div class="col">
+<!-- O conteúdo da coluna é gerado a partir dos dados da página (não edite à mão entre os marcadores).
+     É a versão publicada: a página abre montada, sem depender de JavaScript. -->
+<!-- vj:inicio -->
+<header class="ab" id="topo">
+  <div class="ab-cena">
+    <div class="conj">
+      <div class="anel-mov" id="anel" aria-hidden="true"><i class="anel"></i></div>
+      <div class="disco"><div class="ab-par" id="par"><div class="ab-masc">
+        <img class="ab-fig" src="assets/retrato.webp" alt="Vicente Júnior de pé, de frente, de terno cinza de três peças e gravata escura." width="653" height="1041" decoding="async" fetchpriority="high">
+      </div></div></div>
+    </div>
+  </div>
+  <div class="ab-txt">
+    <h1 class="ab-nome" aria-label="Vicente Júnior"><span class="lin" aria-hidden="true"><span class="l" style="--i:0">V</span><span class="l" style="--i:1">i</span><span class="l" style="--i:2">c</span><span class="l" style="--i:3">e</span><span class="l" style="--i:4">n</span><span class="l" style="--i:5">t</span><span class="l" style="--i:6">e</span></span> <span class="lin" aria-hidden="true"><em><span class="l" style="--i:5">J</span><span class="l" style="--i:6">ú</span><span class="l" style="--i:7">n</span><span class="l" style="--i:8">i</span><span class="l" style="--i:9">o</span><span class="l" style="--i:10">r</span></em></span></h1>
+    <p class="ab-linha">Advogado, empreendedor, palestrante e escritor.</p>
+    <a class="bt ab-bt" href="https://wa.me/5527997474767?text=Ol%C3%A1%2C%20Dr.%20Vicente!%20Vim%20pela%20sua%20p%C3%A1gina%20de%20links." target="_blank" rel="noopener">Falar no WhatsApp <svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+    <a class="ver" href="#links">Ver os links <i aria-hidden="true"></i></a>
+  </div>
+</header>
+
+<main id="links" tabindex="-1">
+<div class="trilho">
+
+<section class="sec tom-b" id="frentes" aria-labelledby="t-frentes">
+  <span class="etq rv">Atuação</span>
+  <h2 class="rv tit" id="t-frentes"><span class="pal"><span style="--i:0">Onde</span></span> <span class="pal"><span style="--i:1">eu</span></span> <span class="pal"><span style="--i:2"><em>atuo.</em></span></span></h2>
+  <ol class="frentes">
+    <li class="frente rv" style="--i:0"><span class="frente-n" aria-hidden="true">01</span><span class="frente-t">Advocacia</span></li>
+    <li class="frente rv" style="--i:1"><span class="frente-n" aria-hidden="true">02</span><span class="frente-t">Empreende&shy;dorismo</span></li>
+    <li class="frente rv" style="--i:2"><span class="frente-n" aria-hidden="true">03</span><span class="frente-t">Palestras</span></li>
+    <li class="frente rv" style="--i:3"><span class="frente-n" aria-hidden="true">04</span><span class="frente-t">Livros</span></li>
+  </ol>
+</section>
+
+<section class="sec lado-d" id="ensina" aria-labelledby="t-ensina">
+  <span class="etq rv">Cursos e livro</span>
+  <h2 class="rv tit" id="t-ensina"><span class="pal"><span style="--i:0">O</span></span> <span class="pal"><span style="--i:1">que</span></span> <span class="pal"><span style="--i:2">eu</span></span> <span class="pal"><span style="--i:3"><em>ensino.</em></span></span></h2>
+
+  <a class="dest painel rv" href="https://hotmart.com/pt-br/marketplace/produtos/maquina-de-arrematacao-os-segredos-dos-leiloes-de-imoveis/A78937148K" target="_blank" rel="noopener" aria-label="Máquina de Arrematação: curso online, Leilões de imóveis. Abre em outra aba.">
+    <span class="capa"><img src="assets/capa-maquina.webp" alt="" width="291" height="388" loading="lazy" decoding="async"></span>
+    <span class="dest-txt">
+      <span class="tipo">Curso online</span>
+      <strong class="dest-nome">Máquina de Arrematação</strong>
+      <span class="item-ass">Leilões de imóveis</span>
+      <i class="vai" aria-hidden="true"></i>
+    </span>
+  </a>
+
+  <ul class="itens">
+    <li class="rv">
+      <a class="item" href="https://hotmart.com/pt-br/marketplace/produtos/metodo-holmes-2-0/S81261319C" target="_blank" rel="noopener" aria-label="Método Holmes 2.0: curso online, Google Ads para advogados. Abre em outra aba.">
+        <span class="capa"><img src="assets/capa-holmes.webp" alt="" width="298" height="397" loading="lazy" decoding="async"></span>
+        <span class="tipo">Curso online</span>
+        <strong class="item-nome">Método Holmes 2.0</strong>
+        <span class="item-ass">Google Ads para advogados</span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="item" href="https://hotmart.com/pt-br/marketplace/produtos/metodo-lobo-do-whatsapp/B78012516O" target="_blank" rel="noopener" aria-label="Método Lobo do WhatsApp: curso online, Atendimento e vendas pelo WhatsApp. Abre em outra aba.">
+        <span class="capa capa-tipo" aria-hidden="true"><span class="ct-a">Método</span><span class="ct-b">Lobo</span><span class="ct-c">do WhatsApp</span></span>
+        <span class="tipo">Curso online</span>
+        <strong class="item-nome">Método Lobo do WhatsApp</strong>
+        <span class="item-ass">Atendimento e vendas pelo WhatsApp</span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="item" href="https://hotmart.com/pt-br/marketplace/produtos/as-8-prisoes-do-advogado-encontre-as-chaves-para-libertar-seu-advogado-empreededor/P72441097L" target="_blank" rel="noopener" aria-label="As 8 Prisões do Advogado: livro. Abre em outra aba.">
+        <span class="capa"><img src="assets/capa-8-prisoes.webp" alt="" width="420" height="560" loading="lazy" decoding="async"></span>
+        <span class="tipo">Livro</span>
+        <strong class="item-nome">As 8 Prisões do Advogado</strong>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<section class="sec tom-b" id="assistir" aria-labelledby="t-assistir">
+  <span class="etq rv">Vídeos</span>
+  <h2 class="rv tit" id="t-assistir"><span class="pal"><span style="--i:0">Para</span></span> <span class="pal"><span style="--i:1"><em>assistir.</em></span></span></h2>
+  <ul class="videos">
+    <li class="rv">
+      <a class="video" href="https://www.instagram.com/reel/DgqWXkDTxTB/" target="_blank" rel="noopener">
+        <span class="mini"><img src="assets/video-reel.webp" alt="" width="214" height="268" loading="lazy" decoding="async"></span>
+        <span class="video-txt"><span class="tipo">Instagram</span><strong class="video-nome">Menor de idade dirigindo! Quem paga pelos prejuízos?</strong></span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="video" href="https://www.youtube.com/watch?v=2oGQvyzlE2c" target="_blank" rel="noopener">
+        <span class="mini"><img src="assets/video-leilao.webp" alt="" width="252" height="315" loading="lazy" decoding="async"></span>
+        <span class="video-txt"><span class="tipo">Canal do escritório</span><strong class="video-nome">Comprou o carro de leilão sem saber?</strong></span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="video" href="https://www.youtube.com/watch?v=YK-EgHJlr1E" target="_blank" rel="noopener">
+        <span class="mini"><img src="assets/video-financiamento.webp" alt="" width="252" height="315" loading="lazy" decoding="async"></span>
+        <span class="video-txt"><span class="tipo">Canal do escritório</span><strong class="video-nome">Golpe do Falso Financiamento! Cuidado!!</strong></span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="video" href="https://www.youtube.com/watch?v=0fbLvG6-EFI" target="_blank" rel="noopener">
+        <span class="mini"><img src="assets/video-loja.webp" alt="" width="252" height="315" loading="lazy" decoding="async"></span>
+        <span class="video-txt"><span class="tipo">Canal do escritório</span><strong class="video-nome">Uma loja de carro tentou derrubar esse vídeo - Não financie seu carro antes de assistir até o final</strong></span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<section class="sec lado-d" id="escritorio" aria-labelledby="t-escritorio">
+  <h2 class="etq rv" id="t-escritorio">O meu escritório</h2>
+  <a class="casa painel rv" href="../">
+    <i class="casa-anel" aria-hidden="true"></i>
+    <span class="casa-nome">Vicente <em>&amp;</em> Paquiela <small>Advogados</small></span>
+    <span class="casa-txt">Direito do consumidor e criminal em Campo Grande, Cariacica.</span>
+    <span class="bt casa-bt">Ver o site <svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></span>
+  </a>
+</section>
+
+<section class="sec tom-b" id="redes" aria-labelledby="t-redes">
+  <span class="etq rv">Redes</span>
+  <h2 class="rv tit" id="t-redes"><span class="pal"><span style="--i:0">Onde</span></span> <span class="pal"><span style="--i:1">me</span></span> <span class="pal"><span style="--i:2"><em>acompanhar.</em></span></span></h2>
+  <ul class="redes">
+    <li class="rv">
+      <a class="rede rede-conta" href="https://www.instagram.com/dr.vicenteadvogado/" target="_blank" rel="noopener">
+        <span class="rede-dado"><b data-conta>46 mil</b>seguidores</span>
+        <span class="rede-v">@dr.vicenteadvogado</span>
+        <span class="rede-n">Instagram</span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+    <li class="rv">
+      <a class="rede" href="https://www.youtube.com/@vicentepaquielaadvogados" target="_blank" rel="noopener">
+        <span class="rede-v">@vicentepaquielaadvogados</span>
+        <span class="rede-n">YouTube do escritório</span>
+        <i class="vai" aria-hidden="true"></i>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<nav class="idx" id="idx" aria-label="Partes da página">
+  <div class="idx-trilho">
+    <i class="idx-pil" aria-hidden="true"></i>
+    <a href="#topo" data-sec="topo"><i></i><span>Início</span></a>
+    <a href="#links" data-sec="links"><i></i><span>Links</span></a>
+    <a href="#ensina" data-sec="ensina"><i></i><span>Cursos</span></a>
+    <a href="#assistir" data-sec="assistir"><i></i><span>Vídeos</span></a>
+    <a href="#escritorio" data-sec="escritorio"><i></i><span>Escritório</span></a>
+    <a href="#redes" data-sec="redes"><i></i><span>Redes</span></a>
+  </div>
+</nav>
+
+</div>
+
+<section class="cf lado-d" id="falar" aria-labelledby="t-falar">
+  <i class="cf-anel" aria-hidden="true"></i>
+  <h2 class="rv tit cf-tit" id="t-falar"><span class="pal"><span style="--i:0">Fale</span></span> <span class="pal"><span style="--i:1"><em>comigo.</em></span></span></h2>
+  <a class="bt cf-bt rv" href="https://wa.me/5527997474767?text=Ol%C3%A1%2C%20Dr.%20Vicente!%20Vim%20pela%20sua%20p%C3%A1gina%20de%20links." target="_blank" rel="noopener">Enviar mensagem <svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+</section>
+
+</main>
+
+<footer class="rod">
+  <div class="rod-nome" aria-hidden="true"><span>Vicente Júnior</span></div>
+  <p class="rod-adv" aria-hidden="true">Advogado</p>
+  <div class="rod-linha">
+    <span>Vicente Júnior · OAB/ES 27.251</span>
+    <span>Página de apresentação. Só vira oficial com a aprovação do Dr. Vicente.</span>
+  </div>
+  <div class="rod-fim"><span>© Vicente Júnior</span></div>
+</footer>
+
+<!-- vj:fim -->
+</div>
+
+<script src="js/dados.js?v=12" defer></script>
+<script src="js/monta.js?v=12" defer></script>
+<script src="js/main.js?v=12" defer></script>
+</body>
+</html>

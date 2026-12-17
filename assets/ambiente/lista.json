@@ -1,0 +1,22 @@
+[
+ {
+  "id": "escadaria",
+  "pequeno": 1600,
+  "grande": 4000
+ },
+ {
+  "id": "janela",
+  "pequeno": 1600,
+  "grande": 3512
+ },
+ {
+  "id": "marmore",
+  "pequeno": 1600,
+  "grande": 4000
+ },
+ {
+  "id": "caneta",
+  "pequeno": 1600,
+  "grande": 4000
+ }
+]

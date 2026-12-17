@@ -1,0 +1,741 @@
+/* ==========================================================
+   VICENTE & PAQUIELA ADVOGADOS · a Justiça à meia-luz
+   Arte de museu: fundo quase preto, estátua da Justiça
+   com anel de luz atrás, fios verticais quase invisíveis, serifa clássica.
+   Sem linhas secas e nada quadrado: formas redondas, botões em pílula,
+   blocos separados por espaço e por luz. Cada seção ocupa a tela inteira.
+   A versão escura é a padrão; a clara fica no botão.
+   Só transform e opacity nas animações. Sem will-change, sem mix-blend-mode
+   e sem desfoque (filter, backdrop-filter ou sombra borrada) no que se move.
+   ========================================================== */
+/* ==========================================================
+   PALETA: marinho chique com detalhes neon. Nada vermelho.
+   O neon é só detalhe (anel, fios que acendem, menu ativo, foco, números de ordem), com brilho fino e contido.
+   ========================================================== */
+:root{
+  --noite:#0A1630;        /* fundo da versão escura e do palco */
+  --marinho:#0D1B3A;      /* painel */
+  --painel:#111F42;       /* painel mais claro */
+  --medio:#1B2C55;
+  --prata:#9FB0CC;
+  --nevoa:#C9D2E3;        /* texto de apoio da versão escura */
+  --papel:#F3F5FA;
+  --branco:#FFFFFF;
+  --neon:#5EE6FF;
+  --neon-c:#0369A1;       /* o neon escurecido da versão clara */
+  --ardosia:#43506B;      /* texto de apoio da versão clara */
+  /* tipografia */
+  --serifa:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
+  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* medidas: o conteúdo começa no segundo fio (20% da largura) */
+  --pad:clamp(20px,5.5vw,96px);
+  --esq:20%;
+  --h-topo:72px;
+  --canto:24px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+/* as duas versões: fundo base, fundo alternado (as seções trocam entre os dois por degradê), tinta e apoio */
+html[data-modo="escuro"]{--base:var(--noite);--alt:var(--marinho);--painel-c:var(--painel);--tinta:var(--papel);--apoio:var(--nevoa);--realce:var(--prata);--brilho:var(--neon);
+  --macio:rgba(243,245,250,.06);--macio-2:rgba(243,245,250,.12);--guia:rgba(159,176,204,.11);
+  --bt-f:var(--papel);--bt-t:var(--noite);--bt-h:var(--branco);--luz:rgba(94,230,255,.07);--folha:var(--painel);--erro:var(--neon);--neon-txt:var(--neon);--aro:rgba(255,255,255,.94);--aro-luz:255,255,255;--veu:10,22,48;--aura:94,140,220;--aura-a:.07}
+html[data-modo="claro"]{--base:#F4F6FB;--alt:#E7ECF6;--painel-c:#FFFFFF;--tinta:var(--noite);--apoio:var(--ardosia);--realce:#1E3A6E;--brilho:var(--neon-c);
+  --macio:rgba(10,22,48,.05);--macio-2:rgba(10,22,48,.1);--guia:rgba(10,22,48,.12);
+  --bt-f:var(--noite);--bt-t:#F4F6FB;--bt-h:var(--medio);--luz:rgba(3,105,161,.07);--folha:var(--branco);--erro:#024A73;--neon-txt:#024A73;--aro:var(--noite);--aro-luz:10,22,48;--fio-a:.55;--veu:244,246,251;--aura:27,44,85;--aura-a:.12}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--base)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+html.trava{overflow:hidden}
+body{background:var(--base);color:var(--tinta);font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input{font-family:inherit}
+[hidden]{display:none!important}
+::selection{background:var(--medio);color:#fff}
+:focus-visible{outline:2px solid var(--brilho);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:0}
+.pular{position:fixed;left:16px;top:-80px;z-index:200;padding:14px 22px;border-radius:999px;background:var(--papel);color:var(--noite);font-weight:500;font-size:14px;text-decoration:none}
+.pular:focus{top:14px;outline-offset:-5px}
+
+/* ---------- peças comuns ---------- */
+h1,h2,h3{font-family:var(--serifa);font-weight:500}
+h2{font-size:clamp(42px,5.8vw,98px);line-height:.98;letter-spacing:-.016em;margin-top:clamp(14px,2.2vh,24px)}
+h1 em,h2 em,.mf-txt em{font-style:italic;color:var(--realce)}
+.etq{display:inline-block;font:500 12px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--apoio)}
+
+/* botões em pílula: um cheio e um suave (sem caixa de contorno) */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--bt-f);color:var(--bt-t);font:500 15px/1 var(--sans);letter-spacing:.005em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s}
+.bt:hover{background:var(--bt-h)}
+.bt:focus-visible{outline-offset:-6px;border-radius:999px}
+.bt-vz{background:var(--macio-2);color:var(--tinta)}
+.bt-vz:hover{background:var(--macio)}
+/* desenhos do projeto (a seta e o "§"): herdam a cor do texto */
+/* a seta do projeto (o desenho está no <symbol id="i-seta"> do index.html): no hover e no foco o traço cresce 6 px e a aba avança;
+   as duas medidas são propriedades registradas, para a transição ter easing; com menos movimento, fica parada */
+@property --seta-s{syntax:"<number>";inherits:true;initial-value:1}
+@property --seta-x{syntax:"<length>";inherits:true;initial-value:0px}
+.seta{flex:none;width:32px;height:12px;overflow:visible;--seta-s:1;--seta-x:0px;transition:--seta-s .55s var(--ease),--seta-x .55s var(--ease)}
+.seta.volta{transform:scaleX(-1)}
+:is(a,button):is(:hover,:focus-visible) .seta{--seta-s:1.343;--seta-x:6px}
+.ic-r .seta{width:26px;margin-right:-4px}
+.ic-r .seta.volta{margin:0 0 0 -4px}
+/* botões redondos de ícone */
+.ic,.ic-r{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:400 18px/1 var(--sans);cursor:pointer;transition:background-color .3s}
+.ic:hover{background:var(--macio-2)}
+.ic:focus-visible,.ic-r:focus-visible{border-radius:50%}
+.ic-r{width:52px;height:52px;background:var(--macio-2)}
+.ic-r:hover{background:var(--macio)}
+
+/* cada seção é uma tela inteira, de borda a borda; a passagem entre fundos é um degradê, não uma linha */
+.tela{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;padding:calc(var(--h-topo) + clamp(28px,6vh,72px)) var(--pad) clamp(64px,11vh,130px) var(--esq);background:transparent}
+.tom-b{background:linear-gradient(180deg,var(--base) 0%,var(--alt) 24%,var(--alt) 76%,var(--base) 100%)}
+
+/* textos partidos em palavras (e letras) para subir de dentro da máscara */
+.pal{display:inline-block;white-space:nowrap;overflow:hidden;padding:.12em .12em .22em .04em;margin:-.12em -.12em -.22em -.04em;vertical-align:bottom}
+.pi,.ch{display:inline-block}
+
+/* espaço reservado de foto: mostra o nome e o tamanho do arquivo esperado; a foto aparece sozinha quando o arquivo existe */
+.ph{position:relative;display:block;overflow:hidden;margin:0;background:radial-gradient(circle at 50% 38%,var(--medio),var(--noite) 78%)}
+.ph img{transition:opacity .6s}
+.ph.falta img{opacity:0}
+.ph.sem-rotulo.falta::after{content:none}
+/* cada foto tratada tem a versão escura e a clara; só a da versão na tela aparece (e carrega) */
+html[data-modo="claro"] .so-escuro,html[data-modo="escuro"] .so-claro{display:none!important}
+.ph.falta::after{content:attr(data-arq) "\A" attr(data-tam);white-space:pre-wrap;overflow-wrap:anywhere;position:absolute;left:14%;right:14%;top:50%;transform:translateY(-50%);text-align:center;font:500 11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--papel)}
+
+/* ==========================================================
+   GRADE FIXA DE FIOS: quase invisíveis, somem nas pontas
+   (margem, início do conteúdo, um terço, dois terços, margem direita)
+   ========================================================== */
+.fios{position:fixed;inset:0;z-index:2;pointer-events:none}
+.fios i{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent 0%,var(--guia) 22%,var(--guia) 78%,transparent 100%);transform-origin:center}
+.fios i:nth-child(1){left:var(--pad)}
+.fios i:nth-child(2){left:calc(var(--esq) - 14px)}
+.fios i:nth-child(3){left:calc(var(--esq) + (100% - var(--esq) - var(--pad)) / 3)}
+.fios i:nth-child(4){left:calc(var(--esq) + (100% - var(--esq) - var(--pad)) * 2 / 3)}
+.fios i:nth-child(5){left:calc(100% - var(--pad) - 1px)}
+/* o trecho de luz de cada fio (o main.js move com a rolagem, só transform e opacity) */
+.fios b{position:absolute;left:0;top:0;width:1px;height:22vh;background:linear-gradient(180deg,transparent,rgba(var(--aro-luz),var(--fio-a,.9)) 50%,transparent);opacity:0;transform:translateY(-30vh)}
+
+/* ==========================================================
+   1. CARREGAMENTO + VINHETA
+   Carregamento: o nome sobe de dentro da máscara (CSS, começa na primeira pintura); o contador e a barra
+   mostram o progresso real, medido por um script curto no fim do <body> (antes das bibliotecas).
+   Vinheta: acontece no próprio palco (o anel se desenha, a luz varre a estátua), comandada pelo main.js.
+   Saída segura: se o JS falhar, a tela some sozinha em 8 s.
+   ========================================================== */
+.vin{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;color:var(--tinta);animation:vin-falha .01s 8s forwards}
+html.sem-vin .vin{display:none}
+.vin-fundo{position:absolute;inset:0;background:var(--base)}
+.vin-carga{position:relative;z-index:1;display:grid;justify-items:center;gap:10px}
+.vin-nome,.vin-sub{overflow:hidden}
+.vin-nome{padding:0 .12em .16em;margin-bottom:-.16em;font:500 clamp(36px,5.2vw,74px)/1.14 var(--serifa);letter-spacing:-.012em;white-space:nowrap}
+.vin-sub{padding-left:.5em;font:500 clamp(10.5px,.95vw,13px)/1.7 var(--sans);letter-spacing:.5em;text-transform:uppercase;color:var(--apoio)}
+.vin-nome span,.vin-sub span{display:block;transform:translateY(112%);animation:vin-sobe .6s var(--ease) .08s forwards}
+.vin-sub span{animation-delay:.2s}
+html.js:not(.fontes) .vin-nome span,html.js:not(.fontes) .vin-sub span{animation-play-state:paused}
+.vin-base{position:fixed;left:var(--pad);right:var(--pad);bottom:clamp(22px,5vh,46px);display:flex;align-items:flex-end;gap:20px}
+.vin-num{min-width:2.3ch;font:500 clamp(46px,6vw,92px)/.74 var(--serifa);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.vin-barra{flex:1;height:2px;margin-bottom:4px;border-radius:2px;background:var(--macio-2);overflow:hidden}
+.vin-barra b{display:block;height:100%;border-radius:2px;background:var(--tinta);transform:scaleX(0);transform-origin:left}
+.vin-pular{position:absolute;right:var(--pad);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:2;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--macio-2);color:var(--tinta);font:500 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background-color .3s}
+.vin-pular:hover{background:var(--macio)}
+.vin-pular:focus-visible{border-radius:999px}
+/* nas visitas seguintes da mesma sessão o site abre direto: a tela de carregamento fica só com o fundo, pelo tempo que a página precisar */
+html.ja-viu .vin-carga{visibility:hidden}
+/* saída simples (rede fora ou menos movimento): só um fade de 0,5 s */
+.vin.sai{opacity:0;pointer-events:none;transition:opacity .5s}
+@keyframes vin-sobe{from{transform:translateY(112%)}to{transform:translateY(0)}}
+@keyframes vin-falha{to{visibility:hidden;opacity:0}}
+
+/* ==========================================================
+   2. TOPBAR: transparente, fina, sem caixa.
+   O nome pequeno à esquerda, os itens em caixa-alta miúda a partir
+   do segundo fio e o ícone de pontos em grade à direita (menu completo).
+   Com a página rolada, só uma luz do fundo sobe por trás dela.
+   ========================================================== */
+.topo{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--h-topo);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 calc(var(--pad) - 12px) 0 var(--pad);color:var(--tinta)}
+.topo::before{content:"";position:absolute;left:0;right:0;top:0;height:120%;background:linear-gradient(180deg,var(--base) 55%,transparent 100%);opacity:0;transition:opacity .5s;pointer-events:none}
+.topo.rolou::before{opacity:.96}
+.topo>*{position:relative}
+.marca{flex:none;display:block;text-decoration:none}
+.marca img{width:auto;height:30px}
+.marca span{display:none;font:500 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+/* versão clara: o mesmo logo, no mesmo tamanho e no mesmo lugar, só que na cor do texto. O canal alfa do próprio arquivo é a máscara:
+   a foto sai da caixa (object-position) e fica o fundo na cor do texto, recortado pelo desenho do logo */
+html[data-modo="claro"] .marca img{object-position:-200vw 0;background:var(--tinta);
+  -webkit-mask:url(../assets/logo-prata.webp) center/contain no-repeat;mask:url(../assets/logo-prata.webp) center/contain no-repeat}
+/* o nome em texto só entra sem o arquivo do logo (o main.js marca .sem-logo) ou, na versão clara, num navegador sem máscara */
+.marca.sem-logo img{display:none}
+.marca.sem-logo span{display:block}
+@supports not ((mask-image:none) or (-webkit-mask-image:none)){
+  html[data-modo="claro"] .marca img{display:none}
+  html[data-modo="claro"] .marca span{display:block}
+}
+.menu{position:absolute!important;left:var(--esq);top:0;bottom:0;display:flex;align-items:center;gap:clamp(24px,4.4vw,72px)}
+.menu a{position:relative;padding:10px 0;text-decoration:none;font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:var(--apoio);transition:color .3s}
+.menu a::after{content:"";position:absolute;left:0;bottom:1px;width:18px;height:2px;border-radius:2px;background:var(--brilho);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.menu a:hover,.menu a[aria-current="true"]{color:var(--tinta)}
+.menu a:hover::after,.menu a[aria-current="true"]::after{transform:scaleX(1)}
+.topo-dir{display:flex;align-items:center;gap:2px;margin-left:auto}
+.topo-sec{display:none;font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--neon-txt)}
+.prog-pag{position:fixed;left:0;right:0;top:0;z-index:70;height:2px;pointer-events:none}
+.prog-pag b{display:block;height:100%;background:var(--brilho);transform-origin:left;transform:scaleX(0)}
+.modo svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html[data-modo="claro"] .i-sol,html[data-modo="escuro"] .i-lua{display:none}
+/* ícone de pontos em grade; com o menu aberto, ficam só os pontos das diagonais (um X) */
+.hamb{grid-template-columns:repeat(3,3px);gap:4px;place-content:center}
+.hamb i{width:3px;height:3px;border-radius:50%;background:currentColor;transition:opacity .3s,transform .4s var(--ease)}
+.hamb[aria-expanded="true"] i:nth-child(even){opacity:0;transform:scale(.2)}
+
+/* o caminho para o WhatsApp oficial: pílula flutuante, depois da abertura; some perto da chamada final */
+.zap-fixo{position:fixed;right:var(--pad);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;height:50px;padding:0 22px;font-size:14px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .4s,transform .5s var(--ease),visibility 0s .5s,background-color .3s}
+html.apos-ab:not(.no-fim) .zap-fixo{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--ease),background-color .3s}
+
+/* índice em pontinhos na lateral (computador). O traço marca a seção atual */
+.indice{position:fixed;left:calc(var(--pad) - 12px);padding-left:6px;top:50%;z-index:50;display:grid;transform:translateY(-50%);color:var(--tinta)}
+.indice{transition:opacity .4s,visibility 0s}
+html.no-rodape .indice{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.indice a{position:relative;display:flex;align-items:center;width:44px;height:24px;text-decoration:none}
+.indice-prog{position:absolute;left:-2px;top:4px;bottom:4px;width:1px;background:var(--macio-2)}
+.indice-prog b{position:absolute;inset:0;background:var(--brilho);transform-origin:top;transform:scaleY(0)}
+.indice a[aria-current="true"] span{opacity:1;transform:translate(0,-50%);color:var(--neon-txt)}
+.indice i{display:block;width:4px;height:4px;margin-left:10px;border-radius:4px;background:currentColor;opacity:.55;transition:width .45s var(--ease),opacity .3s}
+.indice a[aria-current="true"] i{width:26px;height:2px;opacity:1;background:var(--brilho)}
+.indice span{position:absolute;left:46px;top:50%;transform:translate(-6px,-50%);font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+.indice a:hover span,.indice a:focus-visible span{opacity:1;transform:translate(0,-50%)}
+.indice a:hover i{opacity:1}
+
+/* menu completo em tela cheia: os itens entram em sequência */
+.mob{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5vh,52px);padding:calc(var(--h-topo) + 2vh) var(--pad) 5vh var(--esq);background:var(--base);color:var(--tinta);overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .4s var(--ease),visibility 0s .4s}
+.mob.on{visibility:visible;opacity:1;transition:opacity .4s var(--ease)}
+.mob nav{display:grid}
+.mob nav a{display:flex;align-items:baseline;gap:18px;padding:.1em 0 .14em;text-decoration:none;font:500 clamp(34px,6.2vw,82px)/1.04 var(--serifa);letter-spacing:-.014em}
+.mob nav a small{flex:none;width:26px;font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--neon-txt)}
+.mob nav a[aria-current="true"]{font-style:italic;color:var(--realce)}
+.mob nav a,.mob-pe{opacity:0;transform:translateY(26px);transition:opacity .3s,transform .3s}
+.mob.on nav a,.mob.on .mob-pe{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease);transition-delay:calc(.08s + var(--i) * .06s)}
+/* com o foco do teclado dentro do menu, todos os itens já estão no lugar (sem esperar a entrada em sequência) */
+.mob.on:has(:focus-visible),.mob.on:has(:focus-visible) nav a,.mob.on:has(:focus-visible) .mob-pe{opacity:1;transform:none;transition:none}
+.mob-pe{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ==========================================================
+   A CENA: palco (anel de luz + a estátua, uma só) atrás da abertura, dos fatos, do contato e do manifesto.
+   --d é o diâmetro do anel; a estátua é medida a partir dele.
+   Sem JS ou sem movimento, o palco fica só na abertura (absolute).
+   Com as animações ligadas (html.viva), ele acompanha as quatro seções em position:sticky
+   e a rolagem só muda transform e opacity; no começo das Áreas ele sai de cena com a rolagem (a estátua girando até o fim).
+   ========================================================== */
+.cena{position:relative;background:var(--base)}
+.cena>section{position:relative;z-index:3;background:none}
+.palco{position:absolute;left:0;right:0;top:0;z-index:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none;
+  --d:min(69vh,48vw,690px);--cx:51%;--cy:52%;--ew:.89;      /* até 690 px: no maior close (escala 1,3) o quadro de 1600 px ainda tem o dobro dos pixels */
+  /* a tabela das cenas: abertura · fatos · manifesto · saída (o main.js lê e liga à rolagem) */
+  --c-x:0 .21 -.21 -.46;     /* conjunto (estátua + anel): deslocamento, em fração da largura */
+  --c-y:0 -.065 -.43 -.36;    /* … e da altura */
+  --c-s:1 1.2 1.16 1.16;    /* … escala */
+  --c-o:1 1 1 1;
+  --e-s:1 1.083 1.12 1.12;   /* estátua dentro do conjunto: escala */
+  --e-y:0 0 .2 .2;       /* … e descida, para a cabeça ficar no alto no close */
+  --e-r:0 -14 12 20;         /* … giro do pôster (graus); com a sequência 3D o giro vem dos quadros */
+  --e-o:1 1 1 0;
+  --a-x:0 0 0 0;             /* anel neon: deslocamento (% da caixa), escala e opacidade */
+  --a-y:0 -16 0 0;
+  --a-s:1 .55 1 1.3;
+  --a-o:1 .85 1 0;
+  --v-p:0 0 0 0;             /* luz baixa (sem uso nesta ordem; fica para a sequência 3D) */
+  --v-a:1 0 0 0;             /* véu de leitura da abertura */
+  --v-c:0 0 1 1}             /* véu de leitura do manifesto */
+html.viva .palco{position:sticky;margin-bottom:-100vh;margin-bottom:-100svh}
+.conj{position:absolute;left:var(--cx);top:var(--cy);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2)}
+/* o anel de luz: círculo inteiro, fino, com um halo curto e contido (degradê radial; nada de sombra borrada em algo que se move).
+   O título da abertura passa por cima do arco de baixo */
+.anel{position:absolute;inset:-18%;border-radius:50%}
+.anel::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(205,225,255,0) 70.2%,rgba(205,225,255,.1) 72.2%,rgba(235,242,255,.3) 73.5%,rgba(205,225,255,.1) 74.8%,rgba(205,225,255,0) 77%)}
+.anel::after{content:"";position:absolute;inset:13.235%;border-radius:50%;border:2px solid var(--aro)}
+/* o anel que se desenha na vinheta: duas metades de círculo que giram por dentro de duas janelas (só transform) */
+.anel-traco{position:absolute;inset:0;opacity:0;pointer-events:none}
+.anel-traco b{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.anel-traco b:first-child{left:50%}
+.anel-traco b:last-child{left:0}
+.anel-traco i{position:absolute;inset:0;border:2px solid var(--aro);transform:rotate(-180deg)}
+.anel-traco b:first-child i{border-left:0;border-radius:0 100% 100% 0/0 50% 50% 0;transform-origin:0 50%}
+.anel-traco b:last-child i{border-right:0;border-radius:100% 0 0 100%/50% 0 0 50%;transform-origin:100% 50%}
+/* a luz lateral da vinheta: uma faixa clara que passa por dentro do recorte da estátua (a máscara é o próprio pôster, posta pelo main.js) */
+.est-luz{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;-webkit-mask:var(--mascara,none) center/100% 100% no-repeat;mask:var(--mascara,none) center/100% 100% no-repeat}
+.est-luz i{position:absolute;top:-6%;bottom:-6%;left:0;width:44%;background:linear-gradient(98deg,rgba(205,246,255,0) 0%,rgba(205,246,255,.5) 50%,rgba(205,246,255,0) 100%);transform:translateX(-130%)}
+.anel-cx,.disco,.est-mv{position:absolute;inset:0}
+/* a estátua: o centro do anel cai no pescoço (42% da largura e 44% da altura do recorte); a cabeça passa do anel.
+   Dentro dela, o pôster (<img>) e, por cima, a tela do tocador da sequência 3D */
+/* a estátua em prata (sequência 3D de 72 quadros de 1600 × 1800 no computador e 36 de 1067 × 1200 no celular, mesmo enquadramento):
+   o queixo (37% × 44% do quadro) fica no centro do anel e o giro tem origem nos olhos.
+   A escala máxima nas cenas é 1,3: no maior tamanho exibido o quadro de 1600 px ainda tem o dobro dos pixels */
+.est{--est-ax:.37;--est-ay:.44;position:absolute;left:calc((.5 - var(--est-ax) * var(--ew,1)) * 100%);top:calc((.5 - var(--est-ay) * 1.125 * var(--ew,1)) * 100%);width:calc(var(--ew,1) * 100%);aspect-ratio:var(--est-prop,1600/1800);margin:0;transform-origin:37% 32.5%}
+.est.falta{display:none}   /* sem o arquivo da estátua, fica só o anel de luz */
+.est img,.est canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 100%);mask-composite:intersect}
+.est canvas{opacity:0;transition:opacity .5s}
+.est.com-seq canvas{opacity:1}
+.est.com-seq img{opacity:0;transition:opacity .5s .2s}
+/* flutua de leve; parada quando a cena sai da tela */
+.flutua{position:absolute;inset:0;animation:flutua 7s ease-in-out infinite alternate}
+.cena:not(.fx-on) .flutua{animation-play-state:paused}
+@keyframes flutua{from{transform:translate3d(0,6px,0)}to{transform:translate3d(0,-8px,0)}}
+/* luz baixa que sobe do fundo no contato, para os canais ficarem sobre área calma */
+.palco-pe{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(0deg,var(--base) 18%,transparent);opacity:0}
+/* véus de leitura (só a versão escura no computador): o título passa por cima da estátua e do anel
+   e o véu garante o contraste; o da abertura some com a rolagem e o do contato só aparece nele */
+.palco-veu{position:absolute;inset:0;pointer-events:none}
+.veu-ab{background:radial-gradient(ellipse 36% 30% at 46% 79%,rgba(var(--veu),.8) 0%,rgba(var(--veu),.68) 50%,rgba(var(--veu),.44) 75%,rgba(var(--veu),0) 100%)}
+.veu-ct{opacity:0;background:radial-gradient(ellipse 34% 40% at 71% 50%,rgba(var(--veu),.86) 0%,rgba(var(--veu),.8) 55%,rgba(var(--veu),0) 100%)}
+/* versão clara: a estátua fica dentro de um medalhão redondo e escuro, com o anel em volta */
+/* versão clara: a mesma estátua, nas mesmas cenas, com o mesmo giro e o mesmo recorte; mudam só as cores ao redor.
+   O anel vira marinho escuro fino (sem brilho), os véus de leitura clareiam e um disco marinho bem claro fica atrás da estátua */
+html[data-modo="claro"] .anel::before{display:none}
+.aura{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--aura),var(--aura-a)) 0%,rgba(var(--aura),calc(var(--aura-a) * .55)) 52%,rgba(var(--aura),0) 100%);pointer-events:none}
+
+/* ==========================================================
+   3. ABERTURA: o nome do escritório é o título.
+   Duas linhas alinhadas pela esquerda (um lado só, sem escada); só o fim das linhas encosta na estátua
+   ========================================================== */
+.ab{justify-content:flex-end;padding-bottom:clamp(48px,9vh,110px)}
+.ab-txt{display:grid;grid-template-columns:calc(60vw - var(--esq)) minmax(0,1fr);align-items:end;column-gap:clamp(18px,2.4vw,44px)}
+.ab-tit{margin:0;text-align:right;font-size:clamp(56px,min(8vw,13.6vh),156px);line-height:.92;letter-spacing:-.022em}
+.ab-lado{display:grid;justify-items:start;gap:clamp(14px,2.2vh,22px);max-width:19em;padding-bottom:.5em}
+.ab-linha{line-height:1.6}
+.ab-bts{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ==========================================================
+   FATOS: três linhas em coluna a partir do segundo fio, cada uma com um texto curto embaixo
+   ========================================================== */
+.ft{min-height:130vh;min-height:130svh}
+.fatos{display:grid;gap:clamp(26px,6vh,64px);max-width:min(36vw,520px)}
+.fatos>div{display:flex;flex-direction:column-reverse;gap:clamp(8px,1.4vh,14px)}
+.fatos dd{font:500 clamp(38px,3.6vw,66px)/.96 var(--serifa);letter-spacing:-.012em;font-variant-numeric:lining-nums}
+.fatos dt{max-width:36ch;font:400 clamp(14px,1.05vw,16px)/1.55 var(--sans);color:var(--apoio)}
+
+/* ==========================================================
+   4. MANIFESTO: palavra por palavra com a rolagem
+   ========================================================== */
+.mf{min-height:118vh;min-height:118svh;align-items:flex-end}
+.mf-txt{width:min(100%,40vw);font:500 clamp(32px,4.3vw,76px)/1.05 var(--serifa);letter-spacing:-.016em}
+
+/* ==========================================================
+   5. ÁREAS EM CAPÍTULOS
+   ========================================================== */
+.vit{position:relative;z-index:3;background:transparent}
+.vit-intro{justify-content:flex-end;padding-left:calc(var(--esq) + 14vw);padding-bottom:clamp(64px,12vh,140px)}
+.vit-intro h2{max-width:10.5em;font-size:clamp(44px,6.6vw,116px)}
+/* barra de capítulos da galeria: pílula com botões de mesma largura; a marca só anda com translateX */
+.barra{position:relative;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(320px,100%);height:48px;margin:0;padding:4px;border-radius:999px;background:var(--painel)}
+.barra button{position:relative;z-index:1;border:0;border-radius:999px;background:transparent;color:var(--papel);font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .35s}
+.barra button[aria-current="true"]{color:var(--noite)}
+.barra button:focus-visible{outline-offset:-4px;border-radius:999px}
+.barra-pil{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / var(--n,2));border-radius:999px;background:var(--papel);transform:translateX(calc(var(--k,0) * 100%));transition:transform .6s var(--ease)}
+
+.cap-n,.det-sub{display:block;font:500 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-variant-numeric:lining-nums;color:var(--apoio)}
+.cap-p{max-width:34ch;font-size:clamp(16px,1.2vw,18.5px);line-height:1.55;color:var(--apoio)}
+.art-pil{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:var(--macio-2);color:var(--neon-txt);font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;transition:background-color .35s,color .35s}
+
+/* ==========================================================
+   7. O ESCRITÓRIO: o endereço é o título; a fachada (foto real, 3024 px) sai pela borda direita,
+   no tamanho em que ela tem o dobro dos pixels (até 1512 px); as palavras do escritório em lista
+   ========================================================== */
+.es{gap:clamp(24px,4vh,48px);overflow:hidden}
+.es-topo h2{max-width:11em;font-size:clamp(44px,5.2vw,96px)}
+.es-grade{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:stretch;gap:clamp(20px,3vw,56px)}
+.es-col{display:grid;align-content:start;gap:clamp(20px,3.4vh,36px)}
+/* a fachada: duas camadas (a moldura e a foto andam em ritmos diferentes) e o pino neon pulsando sobre a porta */
+.es-foto{aspect-ratio:3/2;border-radius:24px}
+.es-foto img{position:absolute;inset:-6% 0;width:100%;height:112%;max-width:none;object-fit:cover}
+.pino{position:absolute;left:31%;top:62%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:2}
+.pino i{position:absolute;inset:0;border-radius:50%;background:var(--neon)}
+.pino i:last-child{background:none;border:2px solid var(--neon);animation:pino 2.2s var(--ease) infinite}
+@keyframes pino{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}
+/* o mapa: moldura redonda grande; carrega quando chega perto; a capa libera a interação e volta quando a pessoa sai */
+.mapa{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;min-height:min(62vh,640px)}
+.mapa-cx{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(100% 100% at 50% 40%,var(--painel-c),var(--alt))}
+.mapa-cx iframe{position:absolute;left:0;right:0;bottom:0;top:-150px;width:100%;height:calc(100% + 150px);border:0;pointer-events:none}
+html[data-modo="escuro"] .mapa-cx iframe{filter:invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9)}
+.mapa.livre .mapa-cx iframe{pointer-events:auto}
+.mapa-capa{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;border:0;background:linear-gradient(0deg,rgba(var(--veu),.55),rgba(var(--veu),.12));color:var(--tinta);font:500 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:opacity .45s}
+.mapa-capa:focus-visible{outline-offset:-6px;border-radius:28px}
+.mapa-capa>span:last-child{padding:11px 18px;border-radius:999px;background:rgba(var(--veu),.9)}
+.mapa.livre .mapa-capa{opacity:0;pointer-events:none}
+.mapa-alvo{display:none}
+.mapa-alvo::before,.mapa-alvo i{content:"";position:absolute;inset:0;border-radius:50%;background:var(--brilho)}
+.mapa-alvo i{background:none;border:2px solid var(--brilho);animation:pino 2.2s var(--ease) infinite}
+.mapa.foco .mapa-cx{outline:2px solid var(--brilho);outline-offset:4px}
+.mapa-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.mapa-end{display:grid;font:500 clamp(20px,1.6vw,26px)/1.2 var(--serifa)}
+.mapa-end span+span{font:400 14px/1.5 var(--sans);color:var(--apoio)}
+.estrutura{list-style:none;display:grid;gap:clamp(10px,1.6vh,16px)}
+.estrutura li{grid-template-columns:3em minmax(0,1fr);align-items:baseline}
+.estrutura li{display:grid;gap:6px 10px}
+.estrutura span{font:italic 500 clamp(18px,1.5vw,22px)/1 var(--serifa);font-variant-numeric:lining-nums;color:var(--neon-txt)}
+.estrutura p{font:500 clamp(17px,1.3vw,21px)/1.15 var(--serifa);letter-spacing:-.006em}
+
+/* ==========================================================
+   ÁREAS · "Encontre a sua área" e a galeria arrastável
+   Temas em pílulas filtram os 15 cartões (com FLIP); a galeria corre na horizontal (arrastar com o mouse,
+   deslizar no toque, setas próprias), com contador e barra de progresso. Cada cartão abre o artigo.
+   ========================================================== */
+.gal-sec{justify-content:center;gap:clamp(18px,3vh,30px);padding-right:0;overflow:hidden}
+.gal-topo{display:grid;gap:12px;padding-right:var(--pad)}
+.filtro{max-width:980px}
+.filtro .pil{border:0;color:var(--tinta)}
+.filtro .pil[aria-pressed="true"]{background:var(--bt-f);color:var(--bt-t)}
+.filtro .pil:focus-visible{outline:2px solid var(--brilho);outline-offset:3px}
+.filtro-n{font:500 12px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--neon-txt)}
+.gal{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;outline-offset:-4px}
+.gal::-webkit-scrollbar{display:none}
+.gal.arrastando{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.gal.arrastando a{pointer-events:none}
+.gal-trilho{position:relative;list-style:none;display:flex;gap:clamp(12px,1.2vw,20px);width:max-content;padding:6px var(--pad) 10px 0}
+.gal-it,.gal-cap{flex:none;width:clamp(232px,19vw,330px);scroll-snap-align:start}
+.gal-cap{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;aspect-ratio:3/4;padding:clamp(20px,1.8vw,30px);border-radius:24px;background:radial-gradient(120% 90% at 0% 100%,var(--macio-2),transparent 70%)}
+.gal-cap-nome{font:500 clamp(40px,3.6vw,64px)/.9 var(--serifa);letter-spacing:-.02em}
+.gal-cap .cap-p{font-size:15px}
+.card{position:relative;display:block;aspect-ratio:3/4;border-radius:24px;overflow:hidden;text-decoration:none;color:var(--papel);background:var(--painel);isolation:isolate}
+.card:focus-visible{outline:2px solid var(--brilho);outline-offset:4px;border-radius:24px}
+.card-img{position:absolute;inset:0;border-radius:inherit}
+.card-img img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.04);transition:transform 1s var(--ease)}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,22,48,.92) 0%,rgba(10,22,48,.62) 34%,rgba(10,22,48,0) 64%)}
+.card-pe{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;justify-items:start;gap:10px;padding:clamp(16px,1.5vw,24px)}
+.card .art-pil{background:rgba(10,22,48,.82);color:var(--neon)}
+.card-nome{font:500 clamp(22px,1.75vw,30px)/1.04 var(--serifa);letter-spacing:-.008em}
+.card-par{position:absolute;right:16px;top:16px;z-index:2;width:22px;height:22px;color:var(--papel);opacity:.7;transition:transform .6s var(--ease),opacity .3s}
+@media (hover:hover){
+  .card:hover .card-img img{transform:scale(1.1)}
+  .card:hover .card-par{opacity:1;transform:rotate(-14deg) scale(1.2)}
+}
+/* espaço reservado da foto da área (até o arquivo chegar em assets/areas/): duotono marinho e prata, o "§" e o nome do arquivo */
+.card-img.ph{background:radial-gradient(90% 70% at 70% 20%,#2A3E66 0%,#111F42 55%,#0A1630 100%)}
+.card-img.ph.falta::before{content:"§";position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:italic 500 clamp(120px,10vw,180px)/1 var(--serifa);color:rgba(159,176,204,.16)}
+.card-img.ph.falta::after{left:16px;right:16px;top:16px;transform:none;text-align:left;font-size:10.5px;color:rgba(201,210,227,.8)}
+.gal-nav{display:flex;align-items:center;gap:14px;padding-right:var(--pad)}
+.gal-prog{flex:1;display:grid;gap:9px;max-width:420px;font:500 12px/1 var(--sans);letter-spacing:.16em;font-variant-numeric:lining-nums tabular-nums;color:var(--apoio)}
+.gal-prog i{display:block;height:3px;border-radius:3px;background:var(--macio-2);overflow:hidden}
+.gal-prog b{display:block;height:100%;border-radius:3px;background:var(--brilho);transform-origin:left;transform:scaleX(.04)}
+
+/* a seção que abre com o anel branco: a máscara redonda cresce com a rolagem (valor inicial no CSS: sem JS fica aberta) */
+.abre{clip-path:circle(150% at 50% 50%);overflow:hidden}
+/* o aro tem meia caixa (75vmax, traço de 1 px) e cresce o dobro: na tela fica igual, e o Safari não precisa repintar uma camada de 150vmax */
+.abre-anel{position:absolute;left:50%;top:50%;width:75vmax;height:75vmax;margin:-37.5vmax 0 0 -37.5vmax;border-radius:50%;border:1px solid var(--aro);opacity:0;pointer-events:none;z-index:0}
+.abre>*:not(.abre-anel){position:relative;z-index:1}
+
+/* partículas finas de luz no feixe da estátua (paradas fora da tela) */
+.faisca{position:absolute;inset:-10% -20%;pointer-events:none}
+.faisca i{position:absolute;left:var(--px);top:var(--py);width:3px;height:3px;border-radius:50%;background:rgba(var(--aro-luz),.85);opacity:0;animation:faisca var(--pt) linear var(--pa) infinite}
+html[data-modo="claro"] .faisca i{background:rgba(27,44,85,.5)}
+.cena:not(.fx-on) .faisca i{animation-play-state:paused}
+@keyframes faisca{0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}15%{opacity:.9}70%{opacity:.5}100%{opacity:0;transform:translate3d(14px,-38vh,0) scale(1.1)}}
+
+/* fundos de seção (mármore atrás da ficha, caneta atrás do formulário): bem apagados, com a foto andando devagar */
+.fundo{position:absolute!important;left:0;right:0;top:0;height:min(100%,110vh);z-index:0;overflow:hidden;pointer-events:none;opacity:.14;background:none}
+html[data-modo="claro"] .fundo{opacity:.14}
+.fundo img{position:absolute;inset:-5% 0;width:100%;height:110%;max-width:none;object-fit:cover;transform:translateY(var(--py,0%))}
+.fi>*:not(.fundo),.fl>*:not(.fundo){position:relative;z-index:1}
+#ficha,#fale{overflow:hidden}
+
+/* imagens de passagem (assets/ambiente/): faixa larga com profundidade (moldura e foto em ritmos diferentes) */
+.passagem{position:relative;z-index:3;height:min(56vh,44vw);margin:0 var(--pad);overflow:hidden;border-radius:28px}
+.passagem.ph{background:radial-gradient(80% 90% at 30% 40%,#2A3E66 0%,#111F42 55%,#0A1630 100%)}
+.passagem img{position:absolute;inset:-10% 0;width:100%;height:120%;max-width:none;object-fit:cover;transform:translateY(var(--py,0%))}
+
+/* ==========================================================
+   6. OS SÓCIOS
+   Celular e tablet: um retrato 4:5 de cada, com o nome, o registro e a área.
+   Computador: a foto dos dois no escritório de borda a borda (largura sempre 100%, para os nomes caírem
+   sob cada pessoa); a esquerda e o pé da foto escurecem por degradê e a seção fica escura nas duas versões.
+   ========================================================== */
+.so{overflow:hidden}
+.so-foto{display:none}
+.so-topo h2{font-size:clamp(40px,4.9vw,86px)}
+.socios{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:clamp(28px,5vh,56px)}
+.socio{display:grid;align-content:start;gap:9px}
+.socio-foto{position:relative;aspect-ratio:4/5;margin:0 0 clamp(12px,2vh,20px);border-radius:28px;overflow:hidden;background:var(--macio)}
+.socio-foto img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.socio b{font:500 clamp(28px,2.7vw,46px)/1 var(--serifa);letter-spacing:-.012em}
+.socio-reg{font:500 12.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:lining-nums;color:var(--apoio)}
+.socio-notas{list-style:none;margin-top:4px;font:400 14.5px/1.45 var(--sans)}
+/* a revelação de cada sócio: a área, o registro e "fundador" sobem de dentro de uma máscara ao passar o mouse, tocar ou escolher na pílula */
+.so-pils{margin-top:clamp(16px,2.6vh,26px)}
+.so-pils .pil{border:0;color:var(--tinta);background:rgba(243,245,250,.12)}
+.so-pils .pil[aria-pressed="true"]{background:var(--papel);color:var(--noite)}
+.socio{cursor:pointer;outline-offset:6px;transition:opacity .5s}
+.socio:focus-visible{outline:2px solid var(--brilho);border-radius:16px}
+.socio-rev{overflow:hidden}
+.socio-rev>span{display:grid;gap:6px;transform:translateY(102%);transition:transform .7s var(--ease)}
+.socio.ativo .socio-rev>span{transform:none}
+.socios.tem-ativo .socio:not(.ativo){opacity:.55}
+.so-sombra{display:none}
+@media (min-width:1081px){
+  .so{padding:0;justify-content:flex-start;background:var(--noite);color:var(--papel);--tinta:var(--papel);--apoio:var(--prata);--realce:var(--prata)}
+  .so-foto{display:block;position:absolute;left:0;right:0;top:0;height:min(100%,66.667vw);overflow:hidden}
+  .so-foto .so-mv{position:absolute;inset:-5% 0}
+  .so-foto img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 24%}
+  .so-foto::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40% 42% at 14% 20%,rgba(10,22,48,.82) 0%,rgba(10,22,48,.6) 50%,rgba(10,22,48,0) 100%),linear-gradient(90deg,rgba(10,22,48,.88) 0%,rgba(10,22,48,.62) 24%,rgba(10,22,48,0) 46%),linear-gradient(0deg,var(--noite) 0%,rgba(10,22,48,.9) 22%,rgba(10,22,48,0) 56%)}
+  .so-topo{position:relative;max-width:calc(var(--pad) + 35vw);padding:calc(var(--h-topo) + clamp(28px,7vh,80px)) 0 0 var(--pad)}
+  .socios{display:block;margin:0}
+  .socio{position:absolute;left:calc(var(--x,50) * 1%);bottom:clamp(40px,7vh,84px);width:min(23vw,400px)}
+  .socio-foto{display:none}
+  /* a metade de quem não está em destaque se apaga */
+  .so-sombra{display:block;position:absolute;top:0;bottom:0;width:50%;z-index:1;background:rgba(10,22,48,.5);opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+  #socios[data-ativo="0"] .so-sombra{opacity:1;left:0}
+  #socios[data-ativo="1"] .so-sombra{opacity:1;left:50%}
+  .so-topo,.socios{z-index:2}
+  /* sobre a foto, o índice de pontinhos fica claro também na versão clara */
+  html[data-modo="claro"].sobre-foto .indice{color:var(--papel)}
+}
+
+/* ==========================================================
+   8. FALE COM O ESCRITÓRIO: formulário em etapas, num painel redondo sem borda.
+   As opções são pílulas (rádios de verdade por baixo); os campos também.
+   ========================================================== */
+.fl{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);align-content:center;align-items:center;gap:clamp(28px,5vw,90px)}
+.fl-topo{order:2;text-align:right}
+.fl-topo h2{font-size:clamp(44px,5.4vw,94px)}
+.fl-nota{margin-left:auto}
+.fl-nota{max-width:34ch;margin-top:clamp(16px,2.6vh,26px);font-size:clamp(15px,1.1vw,17px);line-height:1.55;color:var(--apoio)}
+.fm{display:grid;gap:clamp(18px,2.8vh,28px);min-width:0;padding:clamp(22px,2.8vw,44px);border-radius:28px;background:var(--macio)}
+html:not(.js) .fm{display:none}
+.fm-cab{display:grid;gap:10px}
+.fm-passo{font:500 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-variant-numeric:lining-nums;color:var(--neon-txt)}
+.fm-prog i{display:block;height:4px;border-radius:4px;background:var(--macio-2);overflow:hidden}
+.fm-prog b{display:block;height:100%;border-radius:4px;background:var(--brilho);transform:scaleX(.25);transform-origin:left;transition:transform .7s var(--ease)}
+.fm-et{min-width:0;border:0}
+.fm-et legend{padding:0;margin-bottom:clamp(14px,2.2vh,22px);font:500 clamp(28px,2.7vw,44px)/1.04 var(--serifa);letter-spacing:-.012em}
+.pils{display:flex;flex-wrap:wrap;gap:8px}
+.pil{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:999px;background:var(--macio-2);font:500 15px/1.2 var(--sans);cursor:pointer;transition:background-color .3s,color .3s}
+.pil input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pil:hover{background:var(--macio)}
+.pil:has(input:checked){background:var(--bt-f);color:var(--bt-t)}
+.pil:has(input:focus-visible){outline:2px solid var(--tinta);outline-offset:3px}
+.pils-p .pil{min-height:44px;padding:6px 16px;font-size:14px}
+.fm-sub{margin-top:clamp(14px,2.2vh,22px)}
+.fm-dica{margin-bottom:10px;font-size:14px;color:var(--apoio)}
+.fm-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campo{display:grid;gap:8px}
+.campo span{font:500 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--apoio)}
+.campo input{width:100%;height:56px;padding:0 22px;border:0;border-radius:999px;background:var(--macio-2);color:var(--tinta);font:400 17px/1 var(--sans)}
+.campo input:focus-visible{border-radius:999px}
+.fm-msg{padding:clamp(16px,2vw,26px);border-radius:24px 24px 24px 6px;background:var(--macio-2);font-size:16px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.fm-erro{font-size:14.5px;line-height:1.4;color:var(--erro)}
+.fm-erro:empty{display:none}
+.fm-acoes{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ==========================================================
+   9. FECHAMENTO: o horário, os contatos, os registros na OAB/ES e o nome em destaque
+   ========================================================== */
+/* ==========================================================
+   FICHA DO ESCRITÓRIO: placas de museu (rótulo pequeno em cima, dado grande embaixo).
+   Cada placa acende com um fio neon que se desenha. O título fica à esquerda e as placas à direita, em duas colunas.
+   ========================================================== */
+.fi{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);align-content:center;align-items:start;gap:clamp(28px,5vw,96px)}
+.fi-topo{order:2;text-align:right}
+.fi-topo h2{font-size:clamp(44px,5.4vw,96px)}
+.placa .placa-g{margin-top:6px;font:500 13px/1.5 var(--sans);letter-spacing:.06em}
+.placa-g span{text-decoration:underline;text-underline-offset:4px}
+.placas{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,4.6vh,48px) clamp(22px,3vw,56px)}
+.placa{position:relative;display:grid;align-content:start;gap:10px;padding-top:clamp(14px,2vh,20px)}
+.placa.larga{grid-column:1/-1}
+.placa::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg,rgba(var(--aro-luz),.9),rgba(var(--aro-luz),0) 92%);transform-origin:left;transform:scaleX(var(--fio,1))}
+.placa dt{font:500 11.5px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--apoio)}
+.placa dd{font:500 clamp(21px,1.75vw,30px)/1.18 var(--serifa);letter-spacing:-.006em;font-variant-numeric:lining-nums}
+.placa dd span{display:block}
+.placa dd small{display:block;margin-top:2px;font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--apoio)}
+.placa a,.placa-alvo{display:inline-flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;border-radius:8px;cursor:pointer;transition:color .3s}
+.placa-alvo:hover,.placa-alvo[aria-expanded="true"]{color:var(--neon-txt)}
+.placa-mais{display:block;margin-top:8px;font:500 12px/1.45 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--neon-txt)}
+.placa::after{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:var(--brilho);transform-origin:left;transform:scaleX(0);transition:transform .8s var(--ease)}
+.placa:has(a,button):hover::after,.placa:focus-within::after{transform:scaleX(1)}
+.placa dd a{display:flex;max-width:100%}
+.placa-alvo>span{min-width:0}
+.placa .seta{width:28px;height:11px}
+.placa a:hover{color:var(--neon-txt)}
+
+/* ==========================================================
+   9. FECHAMENTO: o nome em destaque, o crédito da estátua e © (a ficha não se repete aqui)
+   ========================================================== */
+.rod{position:relative;z-index:3;padding:clamp(64px,12vh,140px) 0 clamp(22px,3.4vh,34px);background:transparent;overflow:hidden}
+.rod-nome{margin:0 var(--pad);font:500 11vw/.98 var(--serifa);letter-spacing:-.02em;white-space:nowrap;text-align:center;overflow:hidden}
+.rod-nome span{display:inline-block;padding-bottom:.1em}
+.rod-adv{margin:clamp(2px,.6vw,10px) var(--pad) 0;padding-left:.62em;font:500 clamp(11px,1.25vw,19px)/1.4 var(--sans);letter-spacing:.62em;text-transform:uppercase;text-align:center;color:var(--apoio)}
+.rod-linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 28px;margin-top:clamp(36px,7vh,80px);padding:0 var(--pad);font-size:14px;line-height:1.5;color:var(--apoio)}
+.rod-reg{display:grid;gap:2px;font-variant-numeric:lining-nums}
+.rod-cred{flex-basis:100%;order:3;font-size:12.5px;line-height:1.5}
+.rod-cred a{display:inline;height:auto;padding:0;margin:0;border-radius:4px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.rod-cred a:hover{background:none;color:var(--tinta)}
+.rod-linha a{display:inline-flex;align-items:center;height:40px;padding:0 16px;margin:0 -16px;border-radius:999px;color:var(--tinta);text-decoration:none;transition:background-color .3s}
+.rod-linha a:hover{background:var(--macio-2)}
+.rod-linha a:focus-visible{border-radius:999px}
+
+/* ==========================================================
+   ARTIGO (o detalhe de cada área): uma folha que vira. A folha gira em rotateY a partir da borda esquerda,
+   com o ponto de fuga no item clicado. Dentro, texto em forma de artigo de lei: caput, incisos e parágrafo único.
+   Fundo liso (sem degradê, sem letreiro, sem número em círculo); as duas cores da área ficam na barra de progresso.
+   ========================================================== */
+.det{position:fixed;inset:0;z-index:90;overflow:hidden;--c1:#E3E8EE;--c2:#5B7391}
+.det-veu{position:absolute;inset:0;background:rgba(4,10,24,.7)}
+.det-palco{position:absolute;inset:0;perspective:2600px}
+.det-folha{position:absolute;inset:0;background:var(--folha);color:var(--tinta);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.det-folha.fantasma{pointer-events:none}
+.det-rola{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.det-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100%;max-width:calc(var(--esq) + 640px);padding:clamp(84px,12vh,130px) var(--pad) clamp(124px,17vh,176px) var(--esq)}
+.det-sec{margin-bottom:clamp(14px,2.2vh,22px);font:500 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-variant-numeric:lining-nums;color:var(--apoio)}
+.det-art{height:30px;padding:0 14px;font-size:12px}
+.det-nome{margin:clamp(12px,1.8vh,18px) 0 clamp(18px,2.8vh,28px);font-size:clamp(42px,5.2vw,88px);line-height:.96;letter-spacing:-.018em}
+/* caput: o que é */
+.det-caput{max-width:34ch;font:500 clamp(22px,1.9vw,29px)/1.3 var(--serifa);letter-spacing:-.004em}
+.det-sub{margin:clamp(24px,3.6vh,36px) 0 12px}
+/* incisos I a III: quando procurar */
+.det-incisos{list-style:none;display:grid;gap:10px;max-width:56ch}
+.det-incisos li{display:grid;grid-template-columns:2.7em minmax(0,1fr);align-items:baseline;font-size:clamp(16px,1.2vw,18px);line-height:1.5}
+.det-incisos i{font:italic 500 1.22em/1.2 var(--serifa);color:var(--apoio)}
+.det-par{max-width:56ch;margin-top:clamp(18px,2.8vh,28px);font-size:15px;line-height:1.55;color:var(--apoio)}
+.det-par b{font-weight:600;color:var(--tinta)}
+.det-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,3.4vh,34px)}
+/* o "§" do projeto, grande e quase apagado, no lado direito da folha */
+.det-foto{position:absolute;right:var(--pad);top:50vh;z-index:1;width:clamp(220px,26vw,400px);aspect-ratio:3/4;margin:0;border-radius:24px;overflow:hidden;transform:translateY(-50%);background:var(--alt)}
+.det-foto img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.det-orn{display:none;position:absolute;right:clamp(0px,5vw,90px);top:50%;width:min(56vh,32vw);height:min(56vh,32vw);margin-top:calc(min(56vh,32vw) / -2);color:var(--tinta);opacity:.07;pointer-events:none}
+.det-x,.det-nav{color:var(--tinta)}
+.det-x{position:absolute;right:var(--pad);top:14px}
+.det-x i{position:absolute;left:15px;right:15px;top:25px;height:2px;border-radius:2px;background:currentColor}
+.det-x i:first-child{transform:rotate(45deg)}
+.det-x i:last-child{transform:rotate(-45deg)}
+/* navegação: setas desenhadas, "Art. 05 de 15" e a barra de progresso */
+.det-nav{position:absolute;left:var(--esq);right:var(--pad);bottom:clamp(14px,2.8vh,26px);z-index:2;display:flex;align-items:center;gap:14px}
+.det-nav::before{content:"";position:absolute;left:-100vw;right:-100vw;top:-30px;bottom:-40px;z-index:-1;background:linear-gradient(0deg,var(--folha) 62%,transparent);pointer-events:none}
+.det-prog{flex:1;display:grid;gap:9px;max-width:340px;font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;font-variant-numeric:lining-nums tabular-nums}
+.det-prog i{display:block;height:4px;border-radius:4px;background:var(--macio-2);overflow:hidden}
+.det-prog b{display:block;height:100%;border-radius:4px;background:var(--brilho);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+
+/* ==========================================================
+   LARGURAS MENORES
+   ========================================================== */
+@media (max-width:1180px){
+  :root{--esq:var(--pad)}
+  .fios i:nth-child(1),.indice{display:none}
+  .menu{left:calc(var(--pad) + 190px);gap:clamp(16px,2.2vw,30px)}
+}
+/* entre 901 e 1180 px a linha pequena da abertura cai sobre o anel e o manto da estátua: um véu suave só atrás dela */
+@media (min-width:901px) and (max-width:1180px){
+  .ab-linha{position:relative}
+  .ab-linha::before{content:'';position:absolute;inset:-6px -12px;z-index:-1;border-radius:20px;background:rgba(var(--veu),.82);box-shadow:0 0 22px 14px rgba(var(--veu),.82);pointer-events:none}
+}
+@media (min-width:1024px){
+  .hamb,.mob{display:none!important}
+}
+@media (max-width:1023px){
+  .menu{display:none}
+  .topo-sec{display:block;position:absolute!important;left:50%;transform:translateX(-50%)}
+}
+@media (max-width:1080px){
+  .es-grade{grid-template-columns:minmax(0,1fr)}
+  .estrutura{grid-template-columns:minmax(0,1fr)}
+  .fios i:nth-child(3){left:50%}
+  .fios i:nth-child(4){display:none}
+  .placas{grid-template-columns:minmax(0,1fr)}
+  .fl{grid-template-columns:minmax(0,1fr)}
+  .fl-topo,.fi-topo{order:0;text-align:left}
+  .fl-nota{margin-left:0}
+}
+@media (max-width:900px){
+  :root{--h-topo:60px}
+  .marca img{height:26px}
+  /* celular e tablet em pé: a estátua ocupa a parte de cima da abertura, com o anel atrás; nada de camada fixa */
+  /* celular e tablet em pé: a mesma estátua acompanha a abertura, os fatos e o manifesto, menor e atrás do texto, com o véu de leitura */
+  .palco{--d:min(44vh,80vw);--cx:50%;--cy:33%;--ew:1;
+    --c-x:0 .3 -.3 -.62;--c-y:0 .02 0 -.05;--c-s:1 1.18 1.18 1.18;--c-o:1 1 1 1;
+    --e-s:1 1.1 1.1 1.1;--e-y:0 0 0 0;--e-r:0 0 0 0;--e-o:1 1 1 0;
+    --a-x:0 0 0 0;--a-y:0 -16 0 0;--a-s:1 .62 .9 1.2;--a-o:1 .8 .8 0;
+    --v-p:0 0 0 0;--v-a:1 0 0 0;--v-c:0 1 1 1}
+  .palco-pe{display:none}
+  .veu-ab{background:linear-gradient(0deg,rgba(var(--veu),.92) 0%,rgba(var(--veu),.6) 36%,rgba(var(--veu),0) 60%)}
+  .veu-ct{background:rgba(var(--veu),.64)}
+  /* véu de leitura só atrás dos blocos de texto que passam sobre a estátua (fatos e manifesto): um painel suave, sem borda */
+  .fatos,.mf-txt{position:relative;isolation:isolate}
+  .fatos::before,.mf-txt::before{content:"";position:absolute;inset:-18px -14px;z-index:-1;border-radius:28px;background:rgba(var(--veu),.8);box-shadow:0 0 36px 26px rgba(var(--veu),.8);pointer-events:none}
+  .tela{padding:calc(var(--h-topo) + clamp(20px,4vh,44px)) var(--pad) clamp(56px,9vh,96px)}
+  .ab{justify-content:flex-end;padding-bottom:clamp(40px,8vh,80px)}
+  .ab-txt{grid-template-columns:minmax(0,1fr);row-gap:clamp(16px,2.6vh,26px)}
+  .ab-tit,.ab-lado{text-align:left;justify-self:start;justify-items:start}
+  .fatos{max-width:none}
+  .ft{min-height:100vh;min-height:100svh}
+  .ab-tit{font-size:clamp(54px,min(16vw,11.4vh),124px)}
+  .mf{min-height:100vh;min-height:100svh;align-items:flex-start}
+  .mf-txt{width:auto}
+  .vit-intro{padding-left:var(--pad)}
+  .fi{grid-template-columns:minmax(0,1fr)}
+  .placas{grid-template-columns:minmax(0,1fr)}
+  /* o escritório: a fachada vai de borda a borda, acima da lista */
+  .es-foto{margin:0 calc(var(--pad) * -1);border-radius:0}
+  .mapa{min-height:68svh}
+  .gal-it,.gal-cap{width:min(72vw,300px)}
+  /* no celular os temas correm numa linha só, deslizando */
+  .filtro{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--pad) * -1);padding:2px var(--pad) 6px 2px}
+  .filtro::-webkit-scrollbar{display:none}
+  .filtro .pil{flex:none}
+  html.apos-ab.desce:not(.no-fim) .zap-fixo{opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .4s}
+  .fios b{display:none}
+  .passagem{height:46svh;margin-inline:0;border-radius:0}
+  .estrutura p{max-width:none}
+  /* artigo em uma coluna */
+  .det-in{max-width:none;padding-top:88px;padding-bottom:132px}
+  .det-orn{display:none}
+  .det-foto{position:relative;right:auto;top:auto;transform:none;width:46vw;margin:76px var(--pad) -70px}
+  .det-nav{left:var(--pad)}
+  .det-x{top:10px}
+}
+@media (max-width:640px){
+  .topo-sec{display:none!important}
+  .bt{height:54px;padding:0 24px}
+  .ab-bts,.mob-pe{width:100%}
+  .mob-pe .bt{flex:1 1 auto}
+  .det-acoes,.det-acoes .bt{width:100%}
+  .fm-acoes .bt{flex:1 1 auto}
+  .fm-campos{grid-template-columns:minmax(0,1fr)}
+  .zap-fixo{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .socios{grid-template-columns:minmax(0,1fr)}
+  .rod-linha{flex-direction:column;align-items:flex-start;gap:6px}
+}
+
+/* quem pede menos movimento no sistema: sem vinheta (só o fade de 0,5 s da tela de carregamento) */
+@media (prefers-reduced-motion:reduce){
+  .seta,:is(a,button):is(:hover,:focus-visible) .seta{--seta-s:1;--seta-x:0px;transition:none}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .flutua{animation:none}
+  .vin{animation-duration:.01s!important;animation-delay:8s!important}
+  .vin-carga{visibility:hidden}
+  .vin.sai{transition-duration:.5s!important}
+}
+
+/* troca de versão: a nova desce como cortina (o movimento vem do main.js) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* ==========================================================
+   CURSOR PRÓPRIO (só com mouse): um ponto exato e o "§" do projeto, em Cormorant itálico, que segue com atraso suave.
+   Sobre o que é clicável, o "§" cresce e mostra um verbo curto em caixa-alta miúda (Abrir, Arrastar, Explorar, Ler, Enviar).
+   Escura: branco, com o neon só no fio do verbo. Clara: marinho. Só transform e opacity, numa camada, sem mix-blend-mode.
+   Campos de texto e o mapa ficam com o cursor do sistema; com o teclado, o cursor some e o foco aparece inteiro.
+   ========================================================== */
+html[data-modo="escuro"]{--cur:#F3F5FA;--cur-fio:var(--neon);--cur-borda:rgba(10,22,48,.72)}
+html[data-modo="claro"]{--cur:var(--noite);--cur-fio:var(--noite);--cur-borda:rgba(244,246,251,.8)}
+.cur{position:fixed;left:0;top:0;z-index:300;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.cur.vivo{opacity:1}
+.cur-p,.cur-s{position:absolute;left:0;top:0}
+.cur-p{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--cur);box-shadow:0 0 0 1.5px var(--cur-borda)}
+.cur-s{display:flex;align-items:baseline;gap:7px;white-space:nowrap;color:var(--cur)}
+.cur-s em{display:block;margin:4px 0 0 9px;font:italic 500 20px/1 var(--serifa);-webkit-text-stroke:2px var(--cur-borda);paint-order:stroke fill;transform-origin:30% 60%;transition:transform .35s var(--ease)}
+.cur-s b{display:block;padding-bottom:3px;border-bottom:1px solid var(--cur-fio);font:600 9.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;-webkit-text-stroke:2px var(--cur-borda);paint-order:stroke fill;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .35s var(--ease)}
+.cur.ativo .cur-s em{transform:scale(1.35)}
+.cur.ativo.com-verbo .cur-s b{opacity:1;transform:translateX(4px)}
+html.cur-on,html.cur-on *{cursor:none!important}
+html.cur-on :is(input:not([type="radio"]):not([type="checkbox"]),textarea,select,iframe){cursor:auto!important}
+@media (prefers-reduced-motion:reduce){.cur-s em,.cur-s b{transition:none}}

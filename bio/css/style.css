@@ -1,0 +1,485 @@
+/* ==========================================================
+   VICENTE JÚNIOR · página de links
+   ESTRUTURA de página de links: abertura em tela cheia, frentes, cartão
+   de destaque, cartões menores, vídeos, redes, chamada final e índice.
+   IDENTIDADE do site do escritório: os mesmos nomes e valores de variável,
+   com a paleta marinha (neon só em detalhe; nada vermelho), a mesma
+   serifa, o mesmo canto, o mesmo botão em pílula, a mesma etiqueta, os
+   mesmos fios e o mesmo desenho do anel. Onde o nome da variável existe
+   lá, é o mesmo aqui.
+   Formas redondas e pílulas, nada de linha seca nem de
+   caixa quadrada; tela inteira (fundo e fios de borda a borda; no
+   computador só o conteúdo fica na coluna de 520 px); sem mancha
+   desfocada no fundo e sem brilho forte; fonte de texto Instrument Sans.
+   Só transform e opacity nas animações (o anel da vinheta usa
+   stroke-dashoffset). Sem will-change, sem mix-blend-mode e sem
+   desfoque (filter ou sombra borrada).
+   ========================================================== */
+:root{
+  /* paleta (igual à do site) */
+  --noite:#0A1630;        /* marinho chique: fundo da versão escura */
+  --marinho:#0D1B3A;      /* painel */
+  --painel:#111F42;       /* painel mais claro */
+  --medio:#1B2C55;
+  --prata:#9FB0CC;        /* 8,2:1 sobre o fundo escuro */
+  --nevoa:#C9D2E3;        /* texto de apoio da versão escura (11,8:1) */
+  --papel:#F3F5FA;        /* texto da versão escura (16,4:1) */
+  --branco:#FFFFFF;
+  --neon:#5EE6FF;         /* neon, só em detalhe: anel, índice ativo, indicador dos cartões, foco, números de ordem */
+  --neon-c:#0369A1;       /* o neon escurecido da versão clara (5,5:1) */
+  --ardosia:#43506B;      /* texto de apoio da versão clara */
+  /* tipografia: a serifa do site; a fonte de texto é a Instrument Sans (Inter é proibida pelo padrão) */
+  --serifa:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
+  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* medidas */
+  --col:min(100vw,520px);                              /* a coluna de conteúdo da página de links */
+  --pad:clamp(20px,5.5vw,28px);                        /* no site: clamp(20px,5.5vw,96px); aqui o teto é o da coluna */
+  --lado:calc((100% - var(--col)) / 2 + var(--pad));   /* margem lateral de cada faixa: o fundo vai de borda a borda, o conteúdo fica na coluna */
+  --passo:calc((var(--col) - 2 * var(--pad)) / 2);     /* distância entre os fios: margem, meio, margem */
+  --h-topo:60px;                                       /* a altura do topo do site no celular */
+  --canto:24px;                                        /* cartões (igual ao site) */
+  --canto-g:28px;                                      /* painéis grandes (o maior canto do site) */
+  --canto-p:14px;                                      /* capas e miniaturas */
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* a abertura: tudo sai de três medidas, sem depender de quem contém quem */
+  --tela:100vh;
+  --nome:clamp(76px,23.5vw,min(15vh,150px));           /* tamanho do nome */
+  --txt-h:calc(228px + 1.68 * var(--nome));            /* altura do bloco de texto (nome em 2 linhas, linha de papéis em 2, botão e "ver os links") */
+  --txt-real:calc(var(--txt-h) - 3px + .15 * var(--nome)); /* a mesma altura medida com as fontes da página: o palco é fixado por ela */
+  --palco-h:calc(var(--tela) - var(--txt-h));
+  --sobe:168px;                                        /* quanto a base da figura entra por baixo do nome */
+  /* altura da figura: o arquivo tem 653x1041 e as telas são 2x, então o retrato nunca aparece com mais de
+     325x518 px de CSS (metade do arquivo), em nenhuma largura. O volume da tela cheia vem do anel, do nome e do fundo */
+  --fig-h:min(calc(var(--palco-h) + var(--sobe) - 64px),518px,calc(var(--col) * 1.3));
+  --anel-d:max(calc(var(--fig-h) * .66),min(calc(var(--palco-h) * .7),calc(var(--col) * .95)));   /* abraça o busto; cresce com o palco */
+  --conj-b:calc(var(--fig-h) * .7 - var(--sobe) - var(--anel-d) / 2);                               /* o centro do anel cai no peito */
+}
+@supports (height:100svh){:root{--tela:100svh}}
+
+/* as duas versões (as variáveis do site, com os mesmos nomes e valores) */
+html[data-modo="escuro"]{--base:var(--noite);--alt:var(--marinho);--painel-c:var(--painel);--tinta:var(--papel);--apoio:var(--nevoa);--realce:var(--prata);
+  --macio:rgba(243,245,250,.06);--macio-2:rgba(243,245,250,.12);--guia:rgba(159,176,204,.11);--cartao:var(--painel);
+  --bt-f:var(--papel);--bt-t:var(--noite);--bt-h:var(--branco);--luz:rgba(94,230,255,.07);--folha:var(--painel);--brilho:var(--neon);--erro:var(--neon);--aro:rgba(255,255,255,.94);--aro-luz:255,255,255;--veu:10,22,48;--veu-a:0}
+html[data-modo="claro"]{--base:#F4F6FB;--alt:#E7ECF6;--painel-c:#FFFFFF;--tinta:var(--noite);--apoio:var(--ardosia);--realce:#1E3A6E;
+  --macio:rgba(10,22,48,.05);--macio-2:rgba(10,22,48,.1);--guia:rgba(10,22,48,.12);--cartao:var(--macio);
+  --bt-f:var(--noite);--bt-t:#F4F6FB;--bt-h:var(--medio);--luz:rgba(3,105,161,.07);--folha:var(--branco);--brilho:var(--neon-c);--erro:var(--neon-c);--aro:var(--noite);--aro-luz:10,22,48;--veu:244,246,251;--veu-a:.62}
+/* as duas versões têm a mesma abertura (a figura sai do anel e se dissolve embaixo, na cor do fundo); só a cor muda */
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--base)}
+body{background:var(--base);color:var(--tinta);font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+/* ao receber o foco pelo teclado, o elemento para longe do topo fixo e da barra do índice */
+a,button{scroll-margin:84px 0 84px}
+button{font-family:inherit}
+ul,ol{list-style:none}
+::selection{background:var(--medio);color:#fff}
+:focus-visible{outline:2px solid var(--brilho);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:0}
+.pular{position:fixed;left:16px;top:-80px;z-index:400;padding:14px 22px;border-radius:999px;background:var(--papel);color:var(--noite);font-weight:500;font-size:14px;text-decoration:none}
+.pular:focus{top:14px;outline-offset:-5px;outline-color:var(--noite)}
+
+/* ---------- peças comuns (as do site) ---------- */
+h1,h2,h3{font-family:var(--serifa);font-weight:500}
+/* no site: clamp(42px,5.8vw,98px). Na coluna de 520 px o título fica entre 42 e 46 px */
+h2{font-size:clamp(42px,5.8vw,46px);line-height:.98;letter-spacing:-.016em;margin:clamp(14px,2.2vh,24px) 0 26px}
+h1 em,h2 em{font-style:italic;color:var(--realce)}
+.etq{display:inline-block;font:500 12px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--apoio)}
+h2.etq{display:block;margin:0}
+/* seções com o título à direita: o lado alterna de uma seção para a outra */
+.lado-d>.etq{display:block;text-align:right}
+.lado-d>h2{text-align:right}
+
+/* botões em pílula: um cheio (sem contorno e sem seta genérica) */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--bt-f);color:var(--bt-t);font:500 15px/1 var(--sans);letter-spacing:.005em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s}
+.bt:hover{background:var(--bt-h)}
+.bt:focus-visible{outline-offset:3px;border-radius:999px}
+/* a seta do projeto (o desenho está no <symbol id="i-seta"> do index.html, igual ao do site): no hover e no foco o traço
+   cresce 6 px e a aba avança, por propriedades animadas que entram no <use>; ao sair, volta com o mesmo easing */
+@property --seta-s{syntax:"<number>";inherits:true;initial-value:1}
+@property --seta-x{syntax:"<length>";inherits:true;initial-value:0px}
+.seta{flex:none;width:32px;height:12px;overflow:visible;--seta-s:1;--seta-x:0px;transition:--seta-s .55s var(--ease),--seta-x .55s var(--ease)}
+:is(a,button):is(:hover,:focus-visible) .seta{--seta-s:1.343;--seta-x:6px}
+/* botão redondo de ícone (o do site) */
+.ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background-color .3s}
+.ic:hover{background:var(--macio-2)}
+.ic:focus-visible{border-radius:50%}
+
+/* rótulo pequeno dos cartões */
+.tipo{display:block;font:500 11.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--apoio)}
+
+/* INDICADOR DO PROJETO: um anel pequeno que acende (no lugar de seta e de botão repetido).
+   O cartão inteiro é o link; no hover, no toque e no foco o ponto do meio cresce até encher o anel */
+.vai{position:relative;flex:none;display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--brilho)}
+.vai::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--brilho);transition:transform .5s var(--ease)}
+@media (hover:hover){a:hover>.vai::before,a:hover .vai::before{transform:scale(2.6)}}
+a:active .vai::before,a:focus-visible .vai::before{transform:scale(2.6)}
+
+/* textos partidos em palavras (e letras) para subir de dentro da máscara */
+.pal{display:inline-block;white-space:nowrap;overflow:hidden;padding:.12em .12em .22em .04em;margin:-.12em -.12em -.22em -.04em;vertical-align:bottom}
+.pal>span{display:inline-block}
+
+/* superfície dos cartões: o tom macio do site, cantos redondos, sem borda */
+.item,.video,.rede{border-radius:var(--canto);background:var(--cartao)}
+/* painel marinho nas duas versões: destaque e escritório; dentro dele o neon é sempre o claro */
+.painel{--tinta:var(--papel);--apoio:var(--nevoa);--realce:var(--prata);--bt-f:var(--papel);--bt-t:var(--noite);--bt-h:var(--branco);--brilho:var(--neon);--aro:rgba(255,255,255,.94);border-radius:var(--canto-g);background:linear-gradient(165deg,var(--painel) 0%,var(--marinho) 100%);color:var(--tinta)}
+
+/* ==========================================================
+   FIOS VERTICAIS (os do site): quase invisíveis, somem nas pontas e
+   ocupam a tela inteira. Margem, meio e margem da coluna; no
+   computador seguem para os lados.
+   ========================================================== */
+.fios{position:fixed;inset:0;z-index:5;pointer-events:none;
+  background-image:linear-gradient(to right,var(--guia) 1px,transparent 1px);
+  background-size:var(--passo) 100%;background-position:calc(50% + var(--passo) / 2) 0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%)}
+
+/* ==========================================================
+   CARREGAMENTO + VINHETA (uma vez por sessão)
+   1) Carregamento: o nome sobe de dentro da máscara; o contador e a
+      barra mostram o progresso REAL (fontes, imagem da abertura
+      decodificada, dois quadros sem travar), com teto de 2,5 s.
+   2) Vinheta, 2 s: o anel de luz se desenha em volta do nome, a linha
+      de baixo sobe e a cortina sobe abrindo a página, quando o anel da
+      abertura se abre.
+   Só existe quando o script do <head> liga a classe vin-on (sem JS não
+   existe). Botão "Pular"; qualquer toque, tecla ou rolagem também pula.
+   Saída segura: se o main.js não vier, some sozinha em 4,6 s.
+   Com movimento reduzido: só um apagar de 0,5 s.
+   ========================================================== */
+.vin{display:none}
+.vin-on .vin{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--base);color:var(--tinta);cursor:pointer;animation:vin-seguranca .5s linear 4.6s forwards}
+.vin-toca .vin{animation:vin-cortina .5s cubic-bezier(.7,0,.2,1) 1.5s forwards,vin-fim .01s linear 2s forwards}
+.vin>*{grid-area:1/1}
+.vin-anel{display:block;width:min(74vw,62vh,520px);height:auto;overflow:visible}
+.vin-aro{stroke:var(--aro);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.vin-toca .vin-aro{animation:vin-anel 1.1s cubic-bezier(.6,0,.2,1) forwards}
+.vin-txt{display:grid;justify-items:center;gap:8px}
+.vin-nome,.vin-sub{overflow:hidden}
+.vin-nome{padding:0 .12em .16em;margin-bottom:-.16em;font:500 clamp(36px,5.2vw,74px)/1.14 var(--serifa);letter-spacing:-.012em;white-space:nowrap}
+.vin-sub{padding-left:.5em;font:500 clamp(10.5px,.95vw,13px)/1.7 var(--sans);letter-spacing:.5em;text-transform:uppercase;color:var(--apoio)}
+.vin-nome span,.vin-sub span{display:block;transform:translateY(112%)}
+.vin-nome span{animation:vin-sobe .55s var(--ease) .05s forwards}
+/* a subida do nome espera as fontes (no máximo 1,2 s), para a letra não trocar no meio do movimento */
+html.vin-on:not(.fontes) .vin-nome span{animation-play-state:paused}
+.vin-toca .vin-sub span{animation:vin-sobe .55s var(--ease) .2s forwards}
+/* contador e barra fina de progresso (redonda) */
+.vin-base{align-self:end;justify-self:stretch;display:flex;align-items:flex-end;gap:20px;padding:0 calc(var(--pad) + 112px) calc(clamp(22px,5vh,46px) + env(safe-area-inset-bottom)) var(--pad);transition:opacity .4s}
+.vin-num{min-width:2.3ch;font:500 clamp(46px,6vw,92px)/.74 var(--serifa);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.vin-barra{flex:1;height:2px;margin-bottom:4px;border-radius:2px;background:var(--macio-2);overflow:hidden}
+.vin-barra b{display:block;height:100%;border-radius:2px;background:var(--brilho);transform:scaleX(0);transform-origin:left}
+.vin-toca .vin-base{opacity:0}
+/* botão discreto "Pular" */
+.vin-pular{position:absolute;right:var(--pad);bottom:calc(clamp(22px,5vh,46px) - 12px + env(safe-area-inset-bottom));z-index:2;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--macio-2);color:var(--tinta);font:500 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background-color .3s}
+.vin-pular:hover{background:var(--macio)}
+.vin-pular:focus-visible{border-radius:999px}
+.vin-pulou .vin,.vin-saiu .vin{display:none}
+/* com o main.js no comando, a entrada da abertura espera a cortina subir */
+html.vin-js:not(.vin-abre) .anel,html.vin-js:not(.vin-abre) .disco,html.vin-js:not(.vin-abre) .l,html.vin-js:not(.vin-abre) .ab-linha,html.vin-js:not(.vin-abre) .ab-bt,html.vin-js:not(.vin-abre) .ver{animation-play-state:paused}
+@keyframes vin-anel{to{stroke-dashoffset:0}}
+@keyframes vin-sobe{from{transform:translateY(112%)}to{transform:translateY(0)}}
+@keyframes vin-cortina{to{transform:translateY(-100%)}}
+@keyframes vin-fim{to{visibility:hidden}}
+@keyframes vin-seguranca{to{opacity:0;visibility:hidden}}
+
+/* ==========================================================
+   TOPO (o do site): transparente, fino, sem caixa. A etiqueta de
+   PRÉVIA numa ponta e o ícone de versão na outra, de borda a borda.
+   Com a página rolada, só uma luz do fundo sobe por trás.
+   ========================================================== */
+.topo{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;height:calc(var(--h-topo) + env(safe-area-inset-top));padding:env(safe-area-inset-top) calc(var(--pad) - 12px) 0 var(--pad);color:var(--tinta);pointer-events:none}
+.topo::before{content:"";position:absolute;left:0;right:0;top:0;height:190%;background:linear-gradient(180deg,var(--base) 14%,transparent 100%);opacity:0;transition:opacity .5s;pointer-events:none}
+.topo.rolou::before{opacity:.96}
+.topo>*{position:relative;pointer-events:auto}
+/* a etiqueta de PRÉVIA: discreta, em pílula marinho com contorno neon fino (sem vermelho); fica legível sobre qualquer fundo */
+.previa{display:inline-flex;align-items:center;height:32px;padding:0 15px;border-radius:999px;background:rgba(10,22,48,.86);box-shadow:inset 0 0 0 1px var(--neon);color:var(--papel);font:600 11.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.modo svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html[data-modo="claro"] .i-sol,html[data-modo="escuro"] .i-lua{display:none}
+
+/* ==========================================================
+   1. ABERTURA (tela cheia)
+   Pintada desde o HTML: a entrada é só CSS e parte de opacidade .01.
+   Grade de duas linhas: o palco (o que sobra) e o texto (o que precisa).
+   Versão escura: o retrato de frente fica à frente do anel de luz e
+   desce --sobe px por baixo do nome, sumindo numa máscara.
+   Versão clara: a mesma composição, só com outras cores (anel marinho
+   fino sem brilho, fundo papel). O recorte tem fundo transparente.
+   ========================================================== */
+.ab{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:100vh;min-height:100svh;overflow:hidden}
+.ab-cena{grid-area:1/1;position:relative;z-index:6;min-height:200px;pointer-events:none;
+  /* o palco tem altura própria, tirada das medidas da tela, e não da altura do texto: o retrato e o anel ficam no lugar
+     desde o primeiro quadro, mesmo quando a fonte chega depois e o texto muda de tamanho */
+  align-self:start;height:calc(var(--tela) - var(--txt-real))}
+html.com-rascunho .ab-cena{height:calc(var(--tela) - var(--txt-real) - var(--faixa-h,44px))}
+/* o conjunto: uma caixa do tamanho do anel, com o centro no peito da figura */
+.conj{position:absolute;left:50%;bottom:var(--conj-b);width:var(--anel-d);height:var(--anel-d);margin-left:calc(var(--anel-d) / -2)}
+.anel-mov,.ab-par{position:absolute;inset:0}
+/* o anel de luz do site: círculo fino branco com um halo estreito em degradê (nada de sombra borrada).
+   Neon BRANCO fino (2 px) com brilho curto, feito de degradê estreito (sem sombra borrada no que se move); na clara, marinho
+   escuro fino, sem brilho. O ciano fica só nos detalhes pequenos.
+   A parte de baixo se apaga, porque o nome fica embaixo.
+   A parte de baixo se apaga, para o nome não cruzar uma linha acesa */
+.anel{position:absolute;inset:-18%;border-radius:50%;-webkit-mask-image:linear-gradient(0deg,transparent 12%,rgba(0,0,0,.3) 30%,#000 52%);mask-image:linear-gradient(0deg,transparent 12%,rgba(0,0,0,.3) 30%,#000 52%);animation:anel-abre 1.5s var(--ease) both,anel-respira 9s ease-in-out 1.6s infinite alternate}
+.anel::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(205,225,255,0) 70.2%,rgba(205,225,255,.1) 72.2%,rgba(235,242,255,.3) 73.5%,rgba(205,225,255,.1) 74.8%,rgba(205,225,255,0) 77%)}
+.anel::after{content:"";position:absolute;inset:13.235%;border-radius:50%;border:2px solid var(--aro)}
+/* o disco: a caixa da figura (nas duas versões) */
+.disco{--dd:var(--anel-d);position:absolute;inset:0;transform-origin:50% 100%;animation:ab-fig 1.5s var(--ease) .12s both}
+/* a figura: o centro do disco cai a 30% da altura dela; a base some numa máscara */
+.ab-masc{position:absolute;left:50%;top:calc(var(--dd) / 2 - var(--fig-h) * .3);width:calc(var(--fig-h) * .6273);height:var(--fig-h);margin-left:calc(var(--fig-h) * -.31365);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--sobe) - 6px),rgba(0,0,0,.3) calc(100% - var(--sobe) + 84px),rgba(0,0,0,0) calc(100% - 4px));
+  mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--sobe) - 6px),rgba(0,0,0,.3) calc(100% - var(--sobe) + 84px),rgba(0,0,0,0) calc(100% - 4px))}
+.ab-fig{display:block;width:100%;height:100%;max-width:none}
+/* versão clara: só a cor do anel muda (marinho fino, sem o brilho, como no site) */
+html[data-modo="claro"] .anel::before{display:none}
+
+.ab-txt{grid-area:2/1;position:relative;z-index:7;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;padding:26px var(--lado) calc(6px + env(safe-area-inset-bottom))}
+/* véu de leitura (como o do site): a cor do fundo sobe por trás do nome, por cima da base da figura.
+   Na escura o terno já é escuro e o nome claro lê sem véu (alfa 0); na clara o véu é o que dá contraste ao nome marinho */
+.ab-txt::before{content:"";position:absolute;left:0;right:0;top:-72px;bottom:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(var(--veu),0) 0,rgba(var(--veu),var(--veu-a)) 104px,rgba(var(--veu),var(--veu-a)) 100%)}
+/* o nome: as medidas do maior letreiro do site (entrelinha .84, espaço -.022em) */
+.ab-nome{font-size:var(--nome);line-height:.84;letter-spacing:-.022em}
+.lin{display:block;overflow:hidden;white-space:nowrap;padding:.12em .12em .18em .1em;margin:-.12em -.12em -.18em -.1em}
+.l{display:inline-block;animation:ab-sobe .95s var(--ease) calc(.3s + var(--i) * 34ms) both}
+.ab-linha{max-width:31ch;margin-top:16px;font-size:15.5px;line-height:1.6;color:var(--apoio);animation:ab-surge .9s var(--ease) .74s both}
+.ab-bt{width:100%;margin-top:22px;animation:ab-surge .9s var(--ease) .86s both}
+.ver{justify-self:center;display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-top:6px;padding:0 16px;border-radius:999px;color:var(--apoio);font:500 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;animation:ab-surge .9s var(--ease) .98s both}
+/* o ponto que desce: o indicador do projeto, pequeno */
+.ver i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:ver-desce 2.2s ease-in-out 2.2s infinite}
+.ver:focus-visible{outline-offset:-4px;border-radius:999px}
+
+@keyframes anel-abre{from{opacity:.01;transform:scale(.62)}to{opacity:1;transform:scale(1)}}
+@keyframes anel-respira{from{transform:scale(1)}to{transform:scale(1.03)}}
+@keyframes ab-fig{from{opacity:.01;transform:translateY(30px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ab-sobe{from{opacity:.01;transform:translateY(108%)}to{opacity:1;transform:translateY(0)}}
+@keyframes ab-surge{from{opacity:.01;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ver-desce{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+
+/* ==========================================================
+   SEÇÕES: cada uma é uma faixa de borda a borda; o conteúdo fica na
+   coluna. A separação é por espaço e por tom: as faixas .tom-b (a do
+   site) passam do fundo base ao alternado num degradê, sem linha.
+   ========================================================== */
+main{display:block}
+.trilho{position:relative;padding-bottom:28px}
+.sec{position:relative;padding:clamp(64px,10vh,88px) var(--lado) clamp(8px,2vh,20px)}
+.tom-b{padding-bottom:clamp(64px,10vh,88px);background:linear-gradient(180deg,var(--base) 0%,var(--alt) 24%,var(--alt) 76%,var(--base) 100%)}
+
+/* revelação ao rolar: só vale depois que o JS liga a classe rv-on (sem JS, tudo já aparece) */
+.rv-on .rv{opacity:.01;transform:translate3d(0,22px,0);transition:opacity .7s var(--ease),transform 1s var(--ease)}
+.rv-on .rv.on{opacity:1;transform:none}
+/* revelada pelo foco do teclado: aparece na hora, sem esperar a transição (inclusive as partes de dentro) */
+.rv-on .rv.rv-ja,.rv-on .rv.rv-ja *,.rv-on .rv.rv-ja::before{transition-duration:0s!important;transition-delay:0s!important;animation-delay:0s!important}
+/* títulos: palavra por palavra, de dentro da máscara */
+.rv-on .tit{opacity:1;transform:none}
+.rv-on .tit .pal>span{opacity:.01;transform:translateY(112%);transition:opacity .45s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i) * 80ms)}
+.rv-on .tit.on .pal>span{opacity:1;transform:none}
+
+/* 2. FRENTES: lista tipográfica; o número de ordem pequeno em itálico e a palavra grande em serifa */
+/* uma palavra por linha (também no computador: na coluna de 464 px, "Empreendedorismo" no tamanho grande ocupa ~360 px
+   e não cabe ao lado de outra sem encolher). Sem caixa e sem borda: separação por espaço e por uma luz suave atrás da palavra */
+.frentes{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,1.2vh,12px);margin-top:4px}
+.frente{--luz-p:var(--luz);position:relative;display:flex;align-items:baseline;gap:clamp(12px,3.4vw,18px);min-width:0;padding:4px 0}
+/* a luz: um degradê estreito atrás da palavra (na escura, a cor de luz do site, --luz). Sem JS ela fica acesa pela metade */
+.frente::before{content:"";position:absolute;left:-6%;right:8%;top:-28%;bottom:-28%;z-index:0;border-radius:50%;background:radial-gradient(closest-side,var(--luz-p) 0,var(--luz-p) 30%,rgba(255,255,255,0) 100%);opacity:.5;transform-origin:20% 50%;pointer-events:none}
+/* na versão clara a luz é branca: sobre o papel, a cor de luz do site (marinho a 10%) leria como sombra */
+html[data-modo="claro"] .frente{--luz-p:rgba(255,255,255,.95)}
+.frente-n{position:relative;z-index:1;flex:none;min-width:1.5em;font:italic 500 17px/1 var(--serifa);letter-spacing:.02em;color:var(--brilho)}
+/* o tamanho sai da largura livre da coluna: "Empreendedorismo" (a palavra mais longa, ~7,4 vezes o tamanho da letra) cabe numa linha só */
+.frente-t{position:relative;z-index:1;min-width:0;font:500 clamp(32px,calc((var(--col) - 2 * var(--pad) - 40px) / 7.6),54px)/1.04 var(--serifa);letter-spacing:-.016em;-webkit-hyphens:manual;hyphens:manual}
+/* entrada própria deste bloco (não é o mesmo subir das outras seções): a palavra desliza da esquerda, o número aparece
+   depois, e a luz acende e assenta. Uma palavra depois da outra (--i) */
+.rv-on .frente.rv{opacity:1;transform:none}
+.rv-on .frente .frente-t{opacity:.01;transform:translate3d(-28px,0,0);transition:opacity .8s var(--ease) calc(var(--i) * 130ms),transform 1.1s var(--ease) calc(var(--i) * 130ms)}
+.rv-on .frente .frente-n{opacity:.01;transform:translate3d(0,6px,0);transition:opacity .6s var(--ease) calc(var(--i) * 130ms + 280ms),transform .8s var(--ease) calc(var(--i) * 130ms + 280ms)}
+.rv-on .frente.on .frente-t,.rv-on .frente.on .frente-n{opacity:1;transform:none}
+.rv-on .frente::before{opacity:0}
+.rv-on .frente.on::before{animation:frente-acende 1.7s var(--ease) calc(var(--i) * 130ms + 120ms) both}
+@keyframes frente-acende{0%{opacity:0;transform:scaleX(.55)}55%{opacity:1;transform:scaleX(1)}100%{opacity:.5;transform:scaleX(1)}}
+
+/* 3. CURSOS E LIVRO: o cartão inteiro é o link; o indicador é o anel pequeno */
+.capa{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border-radius:var(--canto-p);background:#0B0A08;transition:transform .6s var(--ease)}
+.capa img{width:100%;height:100%;object-fit:cover}
+/* a capa sobe e cresce no hover, no toque e no foco (até 1,035: a conta de 2x das imagens já inclui isto) */
+@media (hover:hover){.item:hover .capa,.dest:hover .capa,.rv-on .rv.on .item:hover .capa,.rv-on .dest.on:hover .capa{transform:translateY(-6px) scale(1.035);transition:transform .6s var(--ease)}}
+.item:active .capa,.dest:active .capa,.item:focus-visible .capa,.dest:focus-visible .capa,.rv-on .rv.on .item:active .capa,.rv-on .dest.on:active .capa{transform:translateY(-6px) scale(1.035);transition:transform .6s var(--ease)}
+/* ao entrar na tela, a capa cresce até o tamanho dela (nunca passa de 1: imagem não se amplia) */
+.rv-on .rv .capa{transform:translateY(10px) scale(.93)}
+.rv-on .rv.on .capa{transform:none;transition:transform 1.2s var(--ease) .1s}
+/* capa tipográfica (quando não há imagem de capa): painel marinho, chapado */
+.capa-tipo{display:flex;flex-direction:column;justify-content:flex-end;padding:10px 10px 12px;background:var(--marinho);color:var(--papel)}
+.ct-a{display:block;color:var(--prata);font:500 10px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.ct-b{display:block;margin-top:5px;font:italic 500 34px/.86 var(--serifa);letter-spacing:-.01em}
+.ct-c{display:block;margin-top:4px;font:500 15.5px/1 var(--serifa)}
+.item-ass{display:block;margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--apoio)}
+
+/* cartão de destaque: o primeiro curso, maior, em painel marinho */
+.dest{position:relative;display:grid;grid-template-columns:clamp(118px,34vw,136px) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:10px;padding:16px;text-decoration:none}
+/* a capa fica no alto da linha: esticada, a proporção 3:4 a alargaria além da coluna (e além da metade do arquivo) */
+.dest .capa{align-self:start}
+.dest-txt{display:flex;flex-direction:column;min-width:0;padding:6px 0 2px}
+.dest-nome{display:block;margin-top:12px;font:500 clamp(30px,8.4vw,38px)/.98 var(--serifa);letter-spacing:-.014em;overflow-wrap:break-word}
+.dest .vai{margin-top:auto;align-self:flex-end;width:38px;height:38px}
+.dest .vai::before{inset:14px}
+.dest-txt>:nth-last-child(2){margin-bottom:14px}
+
+/* os demais: cartões menores, em linha (capa de 104 px: nunca passa da metade do arquivo) */
+.itens{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:16px;align-items:start;padding:12px 16px 12px 12px;text-decoration:none}
+.item .capa{grid-row:1/-1;width:104px}
+.item .tipo{margin-top:8px}
+.item-nome{display:block;grid-column:2;margin-top:8px;font:500 clamp(22px,5.9vw,26px)/1.04 var(--serifa);letter-spacing:-.008em;overflow-wrap:break-word}
+.item .item-ass{grid-column:2}
+.item .vai{grid-column:3;grid-row:1/-1;align-self:center}
+.item:focus-visible,.video:focus-visible,.rede:focus-visible{outline-offset:-5px;border-radius:var(--canto)}
+.dest:focus-visible,.casa:focus-visible{outline-offset:-5px;border-radius:var(--canto-g)}
+
+/* 4. VÍDEOS: um cartão por vídeo, miniatura redonda com zoom lento */
+.videos{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.video{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 16px 10px 10px;text-decoration:none}
+.mini{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--canto-p);background:var(--marinho)}
+.mini img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.rv-on .rv.on .mini img{transform:scale(1.1);transition:transform 9s cubic-bezier(.16,.6,.3,1)}
+@media (hover:hover){.video:hover .mini img,.rv-on .rv.on .video:hover .mini img{transform:scale(1.2);transition:transform .9s var(--ease)}}
+.video-nome{display:block;margin-top:7px;font:500 15px/1.4 var(--sans);overflow-wrap:break-word}
+
+/* 5. O ESCRITÓRIO: cartão largo, painel marinho; o anel do site aparece num canto e abre */
+#escritorio .etq{margin-bottom:18px}
+.casa{position:relative;display:block;overflow:hidden;padding:32px 24px 24px;text-decoration:none}
+.casa-anel{position:absolute;right:-128px;top:-138px;width:260px;height:260px;border-radius:50%;border:2px solid var(--aro);transition:transform 1.4s var(--ease),opacity .9s}
+.casa-nome{position:relative;display:block;font:500 clamp(40px,11vw,48px)/.92 var(--serifa);letter-spacing:-.014em}
+.casa-nome em{font-style:italic;color:var(--realce)}
+.casa-nome small{display:block;margin-top:12px;padding-left:.1em;color:var(--apoio);font:500 11px/1.4 var(--sans);letter-spacing:.5em;text-transform:uppercase}
+.casa-txt{position:relative;display:block;max-width:30ch;margin-top:22px;font-size:15.5px;line-height:1.6;color:var(--apoio)}
+.casa-bt{position:relative;width:100%;margin-top:22px}
+.rv-on .casa .casa-anel{opacity:.01;transform:scale(.6)}
+.rv-on .casa.on .casa-anel{opacity:1;transform:scale(1)}
+@media (hover:hover){.casa:hover .casa-anel,.rv-on .casa.on:hover .casa-anel{transform:scale(1.08)}}
+
+/* 6. REDES: o valor em serifa e o nome pequeno (como os canais do site), com a contagem em destaque */
+.redes{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rede{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"v s" "n s";gap:4px 14px;align-items:center;padding:18px 18px 18px 22px;text-decoration:none}
+.rede-v{grid-area:v;font:500 clamp(23px,6.1vw,29px)/1.08 var(--serifa);letter-spacing:-.008em;font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+.rede-n{grid-area:n;font:400 12.5px/1.4 var(--sans);color:var(--apoio)}
+.rede .vai{grid-area:s}
+.rede-conta{grid-template-areas:"d s" "v s" "n s"}
+.rede-dado{grid-area:d;display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font:400 12.5px/1.4 var(--sans);color:var(--apoio)}
+.rede-dado b{font:500 clamp(56px,15vw,68px)/.9 var(--serifa);letter-spacing:-.012em;font-variant-numeric:lining-nums tabular-nums;color:var(--tinta);white-space:nowrap}
+
+/* ==========================================================
+   ÍNDICE
+   Celular: a barra de capítulos do site (pílula marinho, marca de
+   papel que desliza só com translateX), presa embaixo. Como é
+   position:sticky dentro do trilho, só aparece depois da abertura e
+   sai antes da chamada final, sem JS. Cresce até caber os itens; só onde
+   não cabe (celular) tem rolagem horizontal própria.
+   ========================================================== */
+.idx{--brilho:var(--neon);position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;width:max-content;max-width:calc(100% - 20px);margin:0 auto;border-radius:999px;background:var(--painel);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.idx::-webkit-scrollbar{display:none}
+.idx-trilho{--pil:112px;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--pil);width:max-content;padding:4px}
+.idx a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;color:var(--papel);font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap;scroll-margin:0 14px;transition:color .35s}
+.idx a i{display:none}
+.idx a[aria-current="true"]{color:var(--noite)}
+.idx a[aria-current="true"]:focus-visible{outline-color:var(--noite)}
+.idx a:focus-visible{outline-offset:-4px;border-radius:999px}
+.idx-pil{position:absolute;left:4px;top:4px;bottom:4px;width:var(--pil);border-radius:999px;background:var(--brilho);opacity:0;transform:translateX(calc(var(--k,0) * 100%));transition:transform .6s var(--ease),opacity .3s}
+.idx.viva .idx-pil{opacity:1}
+
+/* ==========================================================
+   7. CHAMADA FINAL (de borda a borda): o anel do site volta, atrás do botão
+   ========================================================== */
+/* tela inteira: além de encher a tela, garante que a barra do índice, presa ao fim do trilho, já saiu por cima quando a página chega ao fim */
+.cf{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:clamp(84px,13vh,124px) var(--lado) clamp(56px,9vh,84px)}
+.cf-anel{position:absolute;left:calc(50% + var(--col) * .15);top:50%;width:calc(var(--col) * 1.2);aspect-ratio:1;margin-top:calc(var(--col) * -.6);border-radius:50%;border:2px solid var(--aro);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 58%);mask-image:linear-gradient(90deg,transparent 4%,#000 58%)}
+/* com o título à direita, o arco passa para a esquerda */
+.cf.lado-d .cf-anel{left:calc(50% - var(--col) * 1.35);-webkit-mask-image:linear-gradient(270deg,transparent 4%,#000 58%);mask-image:linear-gradient(270deg,transparent 4%,#000 58%)}
+.cf-tit{position:relative;margin:0;font-size:clamp(46px,12.4vw,62px);line-height:.95}
+.cf-bt{position:relative;width:100%;margin-top:clamp(28px,5vh,44px)}
+
+/* ==========================================================
+   8. RODAPÉ (o do site, de borda a borda): nome gigante, linha espaçada, registro e ©; sem fios
+   ========================================================== */
+.rod{position:relative;padding:clamp(64px,12vh,140px) 0 calc(clamp(22px,3.4vh,34px) + env(safe-area-inset-bottom));background:var(--base);overflow:hidden}
+.rod-nome{margin:0 var(--lado);font:500 calc(var(--col) * .158)/.98 var(--serifa);letter-spacing:-.02em;white-space:nowrap;text-align:center;overflow:hidden}
+.rod-nome span{display:inline-block;padding-bottom:.1em}
+.rod-adv{margin:4px var(--lado) 0;padding-left:.62em;font:500 11px/1.4 var(--sans);letter-spacing:.62em;text-transform:uppercase;text-align:center;color:var(--apoio)}
+.rod-linha,.rod-fim{display:flex;flex-direction:column;align-items:flex-start;gap:12px 28px;padding:0 var(--lado)}
+.rod-linha{margin-top:clamp(36px,7vh,80px);padding-bottom:22px;font-size:14px;line-height:1.5;color:var(--apoio)}
+.rod-linha span:first-child{color:var(--tinta)}
+.rod-linha span+span{max-width:38ch;font-size:13.5px;line-height:1.5;color:var(--apoio)}
+.rod-fim{font-size:13px;color:var(--apoio)}
+
+/* algarismos alinhados na serifa (o atalho font: zera font-variant-numeric, por isso fica aqui, depois de tudo) */
+.ab-nome,.vin-nome,h2,.frente-n,.frente-t,.item-nome,.dest-nome,.ct-b,.ct-c,.casa-nome,.rede-v,.rod-nome,.rod-linha{font-variant-numeric:lining-nums}
+
+/* ==========================================================
+   COMPUTADOR: o índice vira os pontinhos do site, com rótulo, ao lado da coluna
+   ========================================================== */
+@media (min-width:900px){
+  .idx{--brilho:inherit;position:fixed;left:calc(50% + 260px + 18px);top:50%;bottom:auto;width:auto;margin:0;border-radius:0;background:none;overflow:visible;transform:translateY(-50%)}
+  .idx-trilho{grid-auto-flow:row;grid-auto-columns:auto;width:auto;padding:0}
+  .idx-pil{display:none}
+  .idx a{justify-content:flex-start;padding-right:12px;color:var(--apoio);font:500 11px/1 var(--sans);letter-spacing:.14em;transition:color .3s}
+  .idx a:hover,.idx a[aria-current="true"]{color:var(--tinta)}
+  .idx a i{display:block;position:relative;flex:none;width:44px;height:4px}
+  .idx a i::before{content:"";position:absolute;left:10px;top:0;width:4px;height:4px;border-radius:4px;background:currentColor;opacity:.55;transition:opacity .3s}
+  .idx a i::after{content:"";position:absolute;left:10px;top:.5px;width:26px;height:3px;border-radius:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+  .idx a[aria-current="true"] i::before{opacity:0}
+  .idx a[aria-current="true"] i::after{transform:scaleX(1);background:var(--brilho)}
+  .idx a:focus-visible{outline-offset:-2px}
+}
+
+/* coluna larga: a capa dos cartões menores vai a 120 px */
+@media (min-width:480px){
+  .item{grid-template-columns:120px minmax(0,1fr) auto;column-gap:20px;padding-right:20px}
+  .item .capa{width:120px}
+}
+
+/* ---------- faixa do rascunho da demonstração (só aparece se o painel salvou um rascunho neste navegador) ---------- */
+.faixa-rascunho{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;min-height:44px;padding:4px 16px;background:var(--painel);color:var(--papel);font:500 12.5px/1.4 var(--sans);letter-spacing:.02em;text-align:center}
+.faixa-rascunho a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--neon);text-underline-offset:3px}
+.faixa-rascunho a:focus-visible{outline-color:var(--neon);outline-offset:-4px}
+html.com-rascunho .topo{top:var(--faixa-h,44px)}
+html.com-rascunho .ab{padding-top:var(--faixa-h,44px)}
+
+/* ---------- larguras de celular (a mesma regra do site) ---------- */
+@media (max-width:640px){
+  .bt{height:54px;padding:0 24px}
+}
+@media (min-width:641px){
+  .vin-aro{stroke-width:.9}
+}
+
+/* ---------- telas baixas: a figura entra mais por baixo do nome para não encolher demais ---------- */
+@media (max-height:740px){
+  :root{--sobe:212px}
+}
+@media (max-height:620px){
+  :root{--nome:clamp(60px,19vw,84px);--txt-h:calc(204px + 1.68 * var(--nome))}
+  :root{--sobe:172px}
+  .ab-linha{margin-top:10px;font-size:14.5px}
+  .ab-bt{height:50px;margin-top:14px}
+  .ver{min-height:44px;margin-top:2px}
+}
+
+/* ---------- quem pede menos movimento no sistema: nada se move, tudo aparece; a vinheta vira um apagar de 0,5 s ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .seta,:is(a,button):is(:hover,:focus-visible) .seta{--seta-s:1;--seta-x:0px;transition:none}
+  .rv-on .rv,.rv-on .tit .pal>span{opacity:1;transform:none}
+  .vin-nome span,.vin-sub span{transform:none}
+  .vin-on .vin{animation:vin-seguranca .5s linear 4.6s forwards!important;transition:opacity .5s linear!important}
+  .vin-toca .vin{opacity:0}
+  .vin-anel,.vin-base{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
+@media print{
+  .topo,.vin,.idx,.fios{display:none!important}
+  .rv-on .rv,.rv-on .tit .pal>span{opacity:1!important;transform:none!important}
+}

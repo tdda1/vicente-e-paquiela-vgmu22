@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR" data-modo="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel · Página de links de Vicente Júnior</title>
+<!-- painel: fora dos buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A1630">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var m=localStorage.getItem("vp-modo");if(m==="escuro"||m==="claro")document.documentElement.setAttribute("data-modo",m)}catch(e){}</script>
+<link rel="stylesheet" href="../css/style.css?v=12">
+<link rel="stylesheet" href="admin.css?v=2">
+</head>
+<body class="adm">
+
+<!-- a seta do projeto (o mesmo <symbol> da página e do site) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-seta" viewBox="0 0 32 12" overflow="visible">
+    <circle cx="2.5" cy="6" r="2" fill="currentColor"/>
+    <path d="M6.5 6H24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" style="transform-origin:6.5px 6px;transform:scaleX(var(--seta-s,1))"/>
+    <path d="M24 6 19 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:translateX(var(--seta-x,0px))"/>
+  </symbol>
+</svg>
+
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+
+<!-- faixa fixa: está sempre à vista -->
+<div class="demo-faixa" role="note"><b>Demonstração:</b> nada é salvo no servidor.</div>
+
+<noscript><p style="padding:24px;text-align:center">O painel precisa de JavaScript ligado.</p></noscript>
+
+<!-- ENTRADA DA DEMONSTRAÇÃO: sem campo de senha -->
+<section class="entrada" id="entrada" aria-labelledby="t-entrada">
+  <i class="entrada-anel" aria-hidden="true"></i>
+  <div class="entrada-cx">
+    <span class="etq">Painel</span>
+    <h1 id="t-entrada">Sua página de <em>links.</em></h1>
+    <p>Aqui você muda os blocos, os textos, os links e as imagens da sua página, mostra ou esconde cada parte e muda a ordem, como no painel de um Linktree.</p>
+    <p class="nota">Nesta demonstração não há senha. Na versão final, a entrada é com e-mail e senha, e as mudanças ficam salvas no servidor.</p>
+    <button class="bt" id="entrar" type="button">Entrar na demonstração <svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
+    <a class="ver-pagina" href="../index.html">Ver a página</a>
+  </div>
+</section>
+
+<!-- O PAINEL -->
+<div class="app" id="app" data-aba="editor" hidden>
+  <header class="adm-topo">
+    <div class="adm-marca"><b>Painel</b><span class="estado" id="estado" role="status" aria-live="polite">Editando a versão publicada</span></div>
+    <div class="adm-acoes">
+      <button class="bt bt-vz" id="salvar" type="button">Salvar rascunho</button>
+      <button class="bt" id="publicar" type="button">Publicar</button>
+    </div>
+    <button class="ic modo" id="modo" type="button" aria-label="Mudar para a versão clara">
+      <svg class="i-lua" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a7.6 7.6 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="i-sol" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+    </button>
+  </header>
+
+  <!-- no celular: editar ou ver a página -->
+  <div class="abas" role="tablist" aria-label="Painel">
+    <button type="button" role="tab" id="aba-editor" aria-controls="editor" aria-selected="true">Editar</button>
+    <button type="button" role="tab" id="aba-vista" aria-controls="vista" aria-selected="false" tabindex="-1">Pré-visualizar</button>
+  </div>
+
+  <main class="adm-grade" id="principal" tabindex="-1">
+    <section class="editor" id="editor" role="tabpanel" aria-labelledby="aba-editor" aria-label="Editar a página"></section>
+    <section class="vista" id="vista" role="tabpanel" aria-labelledby="aba-vista" aria-label="Pré-visualização">
+      <div class="vista-modo" role="group" aria-label="Versão da pré-visualização">
+        <button type="button" data-modo="escuro" aria-pressed="true">Escura</button>
+        <button type="button" data-modo="claro" aria-pressed="false">Clara</button>
+      </div>
+      <iframe class="vista-tela" id="tela" title="Pré-visualização da página" src="../index.html?painel&amp;sem-vinheta"></iframe>
+      <p class="vista-nota">A pré-visualização muda enquanto você edita. A página só muda para os visitantes quando você publica.</p>
+    </section>
+  </main>
+  <p class="vh" id="anuncio" aria-live="assertive"></p>
+</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-tit">
+  <h2 id="dlg-tit"></h2>
+  <div id="dlg-corpo"></div>
+  <div class="dlg-acoes" id="dlg-acoes"></div>
+</dialog>
+
+<script src="../js/dados.js?v=12"></script>
+<script src="../js/monta.js?v=12"></script>
+<script src="admin.js?v=3"></script>
+</body>
+</html>

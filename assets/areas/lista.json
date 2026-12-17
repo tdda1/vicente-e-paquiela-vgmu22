@@ -1,0 +1,77 @@
+[
+ {
+  "id": "danos-morais",
+  "pequeno": 800,
+  "grande": 840
+ },
+ {
+  "id": "negativacao-indevida",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "overbooking",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "empresas-aereas",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "danos-materiais",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "bancos",
+  "pequeno": 800,
+  "grande": 1560
+ },
+ {
+  "id": "erro-medico",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "emprestimo-consignado",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "prestacao-de-servicos",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "audiencia-de-custodia",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "delegacias",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "liberdades-provisorias",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "tribunal-de-juri",
+  "pequeno": 800,
+  "grande": 1600
+ },
+ {
+  "id": "processos-penais",
+  "pequeno": 800,
+  "grande": 1296
+ },
+ {
+  "id": "maria-da-penha",
+  "pequeno": 800,
+  "grande": 1600
+ }
+]

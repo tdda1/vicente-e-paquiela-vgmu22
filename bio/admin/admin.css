@@ -1,0 +1,189 @@
+/* ==========================================================
+   Painel da página de links · a mesma identidade da página (../css/style.css traz as variáveis,
+   as fontes, o botão em pílula, a etiqueta e o foco). Aqui fica só o que é do painel.
+   Formas redondas, sem linha seca: separação por espaço e por tom. Os campos têm um contorno
+   suave (é o que mostra onde se escreve), em pílula ou com canto de 14 px.
+   ========================================================== */
+body.adm{min-height:100vh;min-height:100svh;padding-top:var(--demo-h,40px);background:var(--base);color:var(--tinta);overflow-x:clip}
+/* o foco do teclado nunca fica escondido atrás da faixa e da barra presas no topo (nem das ações presas embaixo, no celular) */
+html{scroll-padding-top:calc(var(--demo-h,40px) + 84px);scroll-padding-bottom:24px}
+.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+
+/* faixa fixa da demonstração */
+.demo-faixa{position:fixed;inset:0 0 auto 0;z-index:90;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 16px;background:var(--painel);color:var(--papel);font:500 12.5px/1.35 var(--sans);letter-spacing:.02em;text-align:center}
+.demo-faixa b{font-weight:600;color:var(--neon)}
+
+/* ---------- entrada da demonstração ---------- */
+.entrada{position:relative;display:grid;place-items:center;min-height:calc(100svh - var(--demo-h,40px));padding:48px 20px 64px;overflow:hidden}
+.entrada-anel{position:absolute;left:50%;top:50%;width:min(88vw,620px);aspect-ratio:1;border-radius:50%;border:2px solid var(--aro);transform:translate(-50%,-50%);opacity:.5;pointer-events:none}
+.entrada-cx{position:relative;display:grid;justify-items:start;gap:18px;width:min(100%,460px)}
+.entrada h1{font-size:clamp(46px,12vw,68px);line-height:.95;letter-spacing:-.018em}
+.entrada h1 em{font-style:italic;color:var(--realce)}
+.entrada p{font-size:15.5px;line-height:1.6;color:var(--apoio)}
+.entrada .nota{padding:14px 18px;border-radius:18px;background:var(--macio);font-size:14px}
+.entrada .bt{width:100%;margin-top:6px}
+.entrada .ver-pagina{justify-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--apoio);font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+
+/* ---------- barra do painel ---------- */
+.adm-topo{position:sticky;top:var(--demo-h,40px);z-index:50;display:flex;align-items:center;gap:12px;padding:10px max(clamp(16px,3vw,32px),calc((100% - 1110px) / 2));background:var(--base)}
+.adm-marca{display:grid;gap:2px;margin-right:auto;min-width:0}
+.adm-marca b{font:500 26px/1 var(--serifa);letter-spacing:-.01em}
+.adm-marca span{font:400 12.5px/1.3 var(--sans);color:var(--apoio)}
+.adm-acoes{display:flex;align-items:center;gap:8px}
+.adm-acoes .bt{height:44px;padding:0 20px;font-size:14px}
+
+/* botão secundário: pílula em tom macio (o principal é o cheio da página) */
+.bt.bt-vz{background:var(--macio-2);color:var(--tinta)}
+.bt.bt-vz:hover{background:var(--guia);box-shadow:inset 0 0 0 1px var(--anel-campo)}
+
+/* abas (só no celular): editar | pré-visualizar */
+.abas{display:none}
+
+/* ---------- grade: editor e pré-visualização ---------- */
+.adm-grade{display:grid;grid-template-columns:minmax(0,640px) minmax(360px,420px);justify-content:center;align-items:start;gap:clamp(24px,3vw,48px);padding:8px clamp(16px,3vw,32px) 64px}
+.editor{display:grid;gap:14px;min-width:0}
+.vista{position:sticky;top:calc(var(--demo-h,40px) + 74px);display:grid;gap:12px;justify-items:center}
+.vista-modo{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--macio)}
+.vista-modo button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--apoio);font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.vista-modo button[aria-pressed="true"]{background:var(--tinta);color:var(--base)}
+.vista-tela{width:min(100%,390px);height:min(calc(100svh - 250px),780px);border:0;border-radius:28px;background:var(--noite);box-shadow:0 0 0 6px var(--macio-2)}
+.vista-nota{max-width:380px;font-size:12.5px;line-height:1.5;color:var(--apoio);text-align:center}
+
+/* ---------- cartões do editor ---------- */
+.cartao{border-radius:24px;background:var(--cartao)}
+.cartao-cab{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px 10px 18px}
+.cartao-tit{display:grid;gap:2px;margin-right:auto;min-width:0}
+.cartao-tit b{font:500 23px/1.05 var(--serifa);letter-spacing:-.008em}
+.cartao-tit span{overflow:hidden;font:400 12.5px/1.35 var(--sans);color:var(--apoio);white-space:nowrap;text-overflow:ellipsis}
+.cartao-corpo{display:grid;gap:16px;padding:6px 18px 20px}
+.cartao.fechado .cartao-corpo{display:none}
+.fixo-nota{font-size:12.5px;color:var(--apoio)}
+.grupo-tit{margin:8px 0 -4px;font:500 12px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--apoio)}
+
+/* botão redondo pequeno (editar, subir, descer, remover) */
+.btr{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--tinta);font:500 18px/1 var(--sans);cursor:pointer;transition:background-color .3s}
+.btr:hover{background:var(--macio-2)}
+.btr:disabled{opacity:.35;cursor:default;background:transparent}
+.btr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btr:focus-visible{border-radius:50%}
+.editar[aria-expanded="true"] svg{transform:rotate(180deg)}
+.editar svg{transition:transform .4s var(--ease)}
+
+/* alça de arrastar (o mouse ou o dedo); quem usa teclado tem os botões de subir e descer */
+.alca{flex:none;display:grid;place-items:center;width:32px;height:44px;margin-left:-8px;border-radius:12px;color:var(--apoio);cursor:grab;touch-action:none}
+.alca svg{width:14px;height:22px;fill:currentColor}
+.bloco.arrastando{position:relative;z-index:5;box-shadow:0 0 0 2px var(--brilho);cursor:grabbing}
+.bloco.arrastando .alca{cursor:grabbing}
+.blocos{display:grid;gap:14px;list-style:none}
+.blocos>li{transition:transform .25s var(--ease)}
+.blocos>li.arrastando{transition:none}
+
+/* interruptor mostrar / esconder */
+.chave{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 2px;border:0;background:transparent;color:var(--apoio);font:500 12px/1 var(--sans);letter-spacing:.08em;cursor:pointer}
+.chave i{position:relative;display:block;width:42px;height:24px;border-radius:999px;background:var(--macio-2);transition:background-color .3s}
+.chave i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--apoio);transition:transform .35s var(--ease),background-color .3s}
+.chave[aria-checked="true"] i{background:var(--brilho)}
+.chave[aria-checked="true"] i::after{transform:translateX(18px);background:var(--base)}
+.chave:focus-visible{border-radius:999px}
+.bloco.oculto .cartao-tit b{opacity:.55}
+
+/* ---------- campos ---------- */
+.campo{display:grid;gap:6px;min-width:0}
+.campo label,.campo .rotulo{font:500 13px/1.3 var(--sans);color:var(--tinta)}
+.campo input:not([type=file]),.campo textarea,.campo select{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:14px;background:var(--base);box-shadow:inset 0 0 0 1px var(--anel-campo);color:var(--tinta);font:400 15px/1.45 var(--sans)}
+.campo textarea{min-height:76px;resize:vertical}
+.campo select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--apoio) 50%),linear-gradient(135deg,var(--apoio) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+.campo input:focus-visible,.campo textarea:focus-visible,.campo select:focus-visible{outline:2px solid var(--brilho);outline-offset:2px;border-radius:14px}
+.campo input[readonly]{background:var(--macio);box-shadow:none;color:var(--apoio)}
+.campo [aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--erro-p)}
+.campo-pe{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--sans);color:var(--apoio)}
+.campo-pe .conta{margin-left:auto;font-variant-numeric:tabular-nums}
+.campo-pe .erro{color:var(--erro-p);font-weight:500}
+.dica{font:400 12px/1.4 var(--sans);color:var(--apoio)}
+html[data-modo="escuro"]{--anel-campo:rgba(159,176,204,.62);--erro-p:var(--neon)}
+html[data-modo="claro"]{--anel-campo:rgba(10,22,48,.55);--erro-p:#075985}
+/* versão clara: o aviso de recusa fica sobre o branco, com contorno na cor do erro (o ciano escuro do projeto, sem vermelho) */
+html[data-modo="claro"] .aviso-img.recusa{background:var(--painel-c);box-shadow:inset 0 0 0 1px var(--erro-p)}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+
+/* aviso da OAB, junto dos campos de texto */
+.oab{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--macio);font:400 12.5px/1.45 var(--sans);color:var(--apoio)}
+.oab b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--macio-2);color:var(--tinta);font:italic 500 14px/1 var(--serifa)}
+
+/* itens de lista (cursos, vídeos, redes, frentes) */
+.itens-ed{display:grid;gap:12px;list-style:none}
+.item-ed{display:grid;gap:12px;padding:14px;border-radius:18px;background:var(--macio)}
+.item-ed-cab{display:flex;align-items:center;gap:4px}
+.item-ed-cab b{margin-right:auto;font:500 13px/1.3 var(--sans);letter-spacing:.06em;color:var(--apoio)}
+.frente-ed{display:flex;align-items:center;gap:6px}
+.frente-ed .campo{flex:1}
+.mais{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--macio-2);color:var(--tinta);font:500 13.5px/1 var(--sans);cursor:pointer}
+.mais:disabled{opacity:.45;cursor:default}
+
+/* troca de imagem */
+.imagem-ed{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start}
+.imagem-ed .miniatura{display:grid;place-items:center;width:88px;aspect-ratio:3/4;overflow:hidden;border-radius:12px;background:var(--noite);color:var(--prata);font:italic 500 13px/1.2 var(--serifa);text-align:center}
+.imagem-ed .miniatura img{width:100%;height:100%;object-fit:cover}
+.imagem-ed .miniatura.retrato img{object-fit:contain}
+.imagem-info{display:grid;gap:8px;min-width:0}
+.imagem-info .medida{font:400 12.5px/1.4 var(--sans);color:var(--apoio)}
+.imagem-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.imagem-acoes .bt{height:44px;padding:0 18px;font-size:13.5px}
+.imagem-acoes input[type="file"]:focus-visible+label{outline:2px solid var(--brilho);outline-offset:3px}
+.aviso-img{padding:10px 14px;border-radius:14px;font:500 12.5px/1.45 var(--sans)}
+.aviso-img.recusa{background:var(--macio-2);color:var(--erro-p)}
+.aviso-img.aceita{background:var(--macio);color:var(--tinta)}
+
+/* rodapé do editor */
+.editor-pe{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:4px 4px 0}
+.editor-pe .bt{height:44px;padding:0 18px;font-size:13.5px}
+
+/* diálogo (publicar, descartar) */
+.dlg{width:min(calc(100% - 32px),520px);max-height:calc(100svh - 64px);margin:auto;padding:26px 24px 22px;border:0;border-radius:28px;background:var(--painel-c);color:var(--tinta)}
+html[data-modo="escuro"] .dlg{background:var(--painel)}
+.dlg::backdrop{background:rgba(10,22,48,.72)}
+.dlg h2{margin:0 0 12px;font-size:36px}
+.dlg p{font-size:15px;line-height:1.6;color:var(--apoio)}
+.dlg ul{display:grid;gap:8px;margin:14px 0 4px;list-style:none}
+.dlg li button{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:14px;background:var(--macio);color:var(--tinta);font:400 14px/1.4 var(--sans);text-align:left;cursor:pointer}
+.dlg li button b{color:var(--erro-p);font-weight:500}
+.dlg-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
+.dlg-acoes .bt{height:48px;padding:0 20px;font-size:14px}
+
+.estado{font:400 12.5px/1.3 var(--sans);color:var(--apoio)}
+
+/* ---------- celular e tablet: uma coluna, abas, ações presas embaixo ---------- */
+@media (max-width:1040px){
+  html{scroll-padding-top:calc(var(--demo-h,40px) + 140px);scroll-padding-bottom:104px}
+  .adm-grade{grid-template-columns:minmax(0,1fr);padding-bottom:96px}
+  .editor{width:min(100%,640px);margin:0 auto}
+  .abas{position:sticky;top:calc(var(--demo-h,40px) + 64px);z-index:40;display:flex;gap:4px;width:min(calc(100% - 32px),640px);margin:4px auto 8px;padding:4px;border-radius:999px;background:var(--painel)}
+  .abas button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--papel);font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  .abas button[aria-selected="true"]{background:var(--neon);color:var(--noite)}
+  .abas button[aria-selected="true"]:focus-visible{outline-color:var(--papel)}
+  .vista{position:static}
+  .vista-tela{height:min(calc(100svh - 260px),720px)}
+  [data-aba="editor"] .vista,[data-aba="vista"] .editor{display:none}
+  .adm-acoes{position:fixed;left:0;right:0;bottom:0;z-index:60;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(0,0,0,0),var(--base) 30%)}
+  .adm-acoes .bt{flex:1;max-width:240px}
+}
+/* celular: no cartão de bloco, o título ganha a linha inteira e os controles descem para a segunda linha */
+@media (max-width:560px){
+  .blocos .cartao-cab{display:grid;grid-template-columns:32px minmax(0,1fr) 44px 44px 44px;grid-template-areas:"alca tit tit tit editar" "alca chave chave sobe desce";column-gap:6px;row-gap:2px;padding:10px 10px 8px 14px}
+  .blocos .alca{grid-area:alca;align-self:start;margin:0 0 0 -6px}
+  .blocos .cartao-tit{grid-area:tit;align-self:center}
+  .blocos .cartao-tit span{white-space:normal}
+  .blocos .chave{grid-area:chave;justify-self:start;margin-left:-4px}
+  .blocos [id^="sobe-"]{grid-area:sobe}
+  .blocos [id^="desce-"]{grid-area:desce}
+  .blocos .editar{grid-area:editar}
+  .imagem-acoes{gap:6px}
+  .imagem-acoes .bt{padding:0 16px}
+}
+@media (max-width:420px){
+  .duas{grid-template-columns:minmax(0,1fr)}
+  .adm-marca b{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  .blocos>li{transition:none}
+}
