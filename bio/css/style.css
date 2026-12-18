@@ -350,10 +350,10 @@ html[data-modo="claro"] .frente{--luz-p:rgba(255,255,255,.95)}
 /* 5. O ESCRITÓRIO: cartão largo, painel marinho; o anel do site aparece num canto e abre */
 #escritorio .etq{margin-bottom:18px}
 .casa{position:relative;display:block;overflow:hidden;padding:32px 24px 24px;text-decoration:none}
-.casa-anel{position:absolute;right:-128px;top:-138px;width:260px;height:260px;border-radius:50%;border:2px solid var(--aro);transition:transform 1.4s var(--ease),opacity .9s}
-.casa-nome{position:relative;display:block;font:500 clamp(40px,11vw,48px)/.92 var(--serifa);letter-spacing:-.014em}
+.casa-anel{position:absolute;right:-170px;top:-176px;width:260px;height:260px;border-radius:50%;border:2px solid var(--aro);transition:transform 1.4s var(--ease),opacity .9s}
+.casa-nome{position:relative;display:block;padding-right:72px;font:500 clamp(40px,11vw,48px)/.92 var(--serifa);letter-spacing:-.014em}
 .casa-nome em{font-style:italic;color:var(--realce)}
-.casa-nome small{display:block;margin-top:12px;padding-left:.1em;color:var(--apoio);font:500 11px/1.4 var(--sans);letter-spacing:.5em;text-transform:uppercase}
+.casa-nome small{display:block;margin-top:12px;margin-right:-72px;padding-left:.1em;color:var(--apoio);font:500 11px/1.4 var(--sans);letter-spacing:.5em;text-transform:uppercase}
 .casa-txt{position:relative;display:block;max-width:30ch;margin-top:22px;font-size:15.5px;line-height:1.6;color:var(--apoio)}
 .casa-bt{position:relative;width:100%;margin-top:22px}
 .rv-on .casa .casa-anel{opacity:.01;transform:scale(.6)}
