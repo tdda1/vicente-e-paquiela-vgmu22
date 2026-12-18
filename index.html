@@ -99,7 +99,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- a versão escura é a padrão; só troca se houver escolha guardada no aparelho (chave "vp-modo") -->
 <script>try{var m=localStorage.getItem("vp-modo");if(m==="escuro"||m==="claro")document.documentElement.setAttribute("data-modo",m)}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 <!-- "ja-viu": a vinheta toca uma vez por sessão (chave "vp-vinheta"); "sem-vin": ?sem-vinheta no endereço pula carregamento e vinheta;
      "fontes": a subida do nome no carregamento espera as fontes (no máximo 1,2 s), para a letra não trocar no meio do movimento -->
 <script>(function(h){h.classList.add("js");try{if(sessionStorage.getItem("vp-vinheta")==="1")h.classList.add("ja-viu")}catch(e){}if(/[?&]sem-vinheta\b/.test(location.search))h.classList.add("sem-vin");function ok(){h.classList.add("fontes")}try{Promise.race([Promise.all([document.fonts.load("500 40px 'Cormorant Garamond'"),document.fonts.load("500 12px 'Instrument Sans'")]),new Promise(function(r){setTimeout(r,1200)})]).then(ok,ok)}catch(e){ok()}})(document.documentElement)</script>
@@ -481,7 +481,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="js/data.js?v=15"></script>
-<script src="js/main.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>

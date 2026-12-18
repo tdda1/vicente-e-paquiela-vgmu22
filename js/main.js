@@ -14,6 +14,7 @@
   const G = window.gsap, ST = window.ScrollTrigger;
   const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const toque = window.matchMedia('(hover: none), (pointer: coarse)').matches;   // celular e tablet: estátua suavizada e mais leve
   const anima = !!(G && ST) && !reduz;
   const tituloBase = doc.title;
   const vin = $('#vin');
@@ -534,29 +535,56 @@
       const suave = t => t * t * (3 - 2 * t);
       const trecho = (y, t) => suave(Math.max(0, Math.min(1, (y - t[0]) / (t[1] - t[0]))));
       const um = x => Math.max(0, Math.min(1, x));
-      function aplica() {
+      // os valores da cena na posição atual da rolagem (o alvo)
+      const ALVO = {}, ATUAL = {};
+      let temAtual = false, laco = 0;
+      function calcula() {
         const y = (window.scrollY || 0) - cena.offsetTop;
         const p1 = trecho(y, T.s1), p2 = trecho(y, T.s2), p3 = trecho(y, T.s3);
         const v = n => { const a = K[n]; return a[0] + (a[1] - a[0]) * p1 + (a[2] - a[1]) * p2 + (a[3] - a[2]) * p3; };
-        G.set(conj, { x: T.w * v('c-x'), y: T.h * v('c-y'), scale: v('c-s'), opacity: um(v('c-o')) });
-        G.set(est, { y: T.h * v('e-y'), scale: v('e-s'), rotationY: est.classList.contains('com-seq') ? 0 : v('e-r'), transformPerspective: 1600, opacity: um(v('e-o')) });
-        G.set(anelCx, { xPercent: v('a-x'), yPercent: v('a-y'), scale: v('a-s'), opacity: um(v('a-o')) });
-        G.set(pe, { opacity: um(v('v-p')) });
-        G.set(veuAb, { opacity: um(v('v-a')) });
-        G.set(veuCt, { opacity: um(v('v-c')) });
+        ALVO.cx = T.w * v('c-x'); ALVO.cy = T.h * v('c-y'); ALVO.cs = v('c-s'); ALVO.co = um(v('c-o'));
+        ALVO.ey = T.h * v('e-y'); ALVO.es = v('e-s'); ALVO.er = v('e-r'); ALVO.eo = um(v('e-o'));
+        ALVO.ax = v('a-x'); ALVO.ay = v('a-y'); ALVO.as = v('a-s'); ALVO.ao = um(v('a-o'));
+        ALVO.vp = um(v('v-p')); ALVO.va = um(v('v-a')); ALVO.vc = um(v('v-c'));
         // o giro: a maior parte é linear com a rolagem (da abertura ao começo das Áreas) e uma parte acompanha as trocas de cena
         // (mais rápido nelas, mais lento nos fatos e no manifesto, sem nunca parar). O peso linear garante pelo menos um quadro
         // a cada 60 px; no celular (36 quadros) isso pede o giro todo linear
         const n = nGiro || 72, a = Math.min(1, Math.max(0.6, T.fim / 60 / (n - 1)));
-        ultimoGiro = a * um(y / T.fim) + (1 - a) * (0.5 * p1 + 0.5 * p2);
-        if (girar) girar(ultimoGiro);
+        ALVO.giro = a * um(y / T.fim) + (1 - a) * (0.5 * p1 + 0.5 * p2);
+      }
+      function poe(s) {
+        G.set(conj, { x: s.cx, y: s.cy, scale: s.cs, opacity: s.co });
+        G.set(est, { y: s.ey, scale: s.es, rotationY: est.classList.contains('com-seq') ? 0 : s.er, transformPerspective: 1600, opacity: s.eo });
+        G.set(anelCx, { xPercent: s.ax, yPercent: s.ay, scale: s.as, opacity: s.ao });
+        G.set(pe, { opacity: s.vp });
+        G.set(veuAb, { opacity: s.va });
+        G.set(veuCt, { opacity: s.vc });
+        ultimoGiro = s.giro;
+        if (girar) girar(s.giro);
+      }
+      // no toque, a estátua persegue o alvo num laço de rAF (cada quadro anda 18% do que falta e o laço para quando chega),
+      // em vez de saltar a cada evento da rolagem com inércia. No computador, o valor vai direto (como antes)
+      const PERTO = { cx: 0.15, cy: 0.15, ey: 0.15, ax: 0.01, ay: 0.01 };
+      function persegue() {
+        let falta = false;
+        for (const k in ALVO) {
+          const d = ALVO[k] - ATUAL[k];
+          if (Math.abs(d) > (PERTO[k] || 0.0005)) { ATUAL[k] += d * 0.18; falta = true; } else ATUAL[k] = ALVO[k];
+        }
+        poe(ATUAL);
+        laco = falta ? requestAnimationFrame(persegue) : 0;
+      }
+      function aplica() {
+        calcula();
+        if (!toque || !temAtual) { Object.assign(ATUAL, ALVO); temAtual = true; poe(ALVO); return; }
+        if (!laco) laco = requestAnimationFrame(persegue);
       }
       mede();
       const st = ST.create({ trigger: cena, start: 'top top', end: 'bottom top', onUpdate: aplica, onRefresh: () => { mede(); aplica(); } });
       aplica();
       // profundidade na abertura: o texto sobe mais devagar que a página (a estátua e o anel andam pela tabela, cada um num ritmo)
       const par = G.to('.ab-txt', { y: () => window.innerHeight * 0.14, ease: 'none', scrollTrigger: { start: 0, end: () => window.innerHeight, scrub: true, invalidateOnRefresh: true } });
-      return () => { st.kill(); par.kill(); G.set([conj, est, anelCx, pe, veuAb, veuCt, '.ab-txt'], { clearProps: 'all' }); };
+      return () => { cancelAnimationFrame(laco); laco = 0; st.kill(); par.kill(); G.set([conj, est, anelCx, pe, veuAb, veuCt, '.ab-txt'], { clearProps: 'all' }); };
     });
 
     // FIOS QUE ACENDEM: um trecho de luz neon desce por cada fio conforme a rolagem passa (cada fio num ritmo próprio)
@@ -738,7 +766,8 @@
       const temBmp = typeof window.createImageBitmap === 'function' && !webkit;
       // a janela de quadros decodificados anda na direção da rolagem: mais quadros à frente, poucos atrás. No WebKit, 18 à frente
       // (medido: com 12 o desenho ainda fica até 5 quadros atrás numa rolagem rápida; com 18, nenhum; 36 não melhora)
-      const ADIANTE = temBmp ? 6 : 18, ATRAS = temBmp ? 3 : 4, SIMULT = temBmp ? 3 : 6;
+      // no toque, janela menor (no iPhone cada quadro decodificado ocupa ~5 MB)
+      const ADIANTE = toque ? 8 : (temBmp ? 6 : 18), ATRAS = toque ? 2 : (temBmp ? 3 : 4), SIMULT = toque ? 3 : (temBmp ? 3 : 6);
       let alvo = 0, alvoF = 0, desenhado = -1, outro = -1, desenhadoF = -1, pronto = false, sentido = 1;
       const janela = () => (sentido > 0 ? [alvo - ATRAS, alvo + ADIANTE] : [alvo - ADIANTE, alvo + ATRAS]);
 
@@ -752,7 +781,7 @@
         // entre dois quadros, os dois se misturam na proporção da rolagem: o giro anda a cada passo, sem degrau.
         // O primeiro entra com 1 − t e o segundo é somado ('lighter') com t: a soma é a média exata das duas imagens
         const k0 = Math.floor(alvoF), t = alvoF - k0, k1 = Math.min(n - 1, k0 + 1), A = prontos.get(k0), B = prontos.get(k1);
-        if (A && B && k1 !== k0 && t > 0.02 && t < 0.98) {
+        if (!toque && A && B && k1 !== k0 && t > 0.02 && t < 0.98) {     // no toque, um quadro só (mais leve)
           if (Math.abs(alvoF - desenhadoF) < 0.02 && outro >= 0) return;
           desenhadoF = alvoF; desenhado = t < 0.5 ? k0 : k1; outro = t < 0.5 ? k1 : k0;
           est.dataset.quadro = Math.round(alvoF);     // o quadro na tela (serve aos testes)
@@ -1308,8 +1337,11 @@
   /* ---------------------------------------------------------
      ligar tudo
      --------------------------------------------------------- */
-  let quadroResize = 0;
+  let quadroResize = 0, larguraAntes = window.innerWidth;
   window.addEventListener('resize', () => {
+    // no toque, a barra do navegador muda só a altura: nada é medido de novo (o ScrollTrigger também ignora: ignoreMobileResize)
+    if (toque && window.innerWidth === larguraAntes) return;
+    larguraAntes = window.innerWidth;
     cancelAnimationFrame(quadroResize);
     quadroResize = requestAnimationFrame(() => { medeAb(); ajustaNome(); aoRolar(); });
   });
